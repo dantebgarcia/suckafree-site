@@ -482,6 +482,21 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:32px}
 @keyframes w-spark{0%{transform:translate(-50%,-50%) scale(0) rotate(0)}30%{transform:translate(-50%,-50%) scale(1.1) rotate(40deg);opacity:1}100%{transform:translate(-50%,calc(-50% + 18px)) scale(.2) rotate(120deg);opacity:0}}
 @keyframes w-pop{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--r));opacity:0}}
 
+
+/* "We're opening one." as a stuck-on sticker with sparkles */
+.open-one{position:relative;display:inline-block;background:var(--magenta);color:var(--ink);padding:.04em .18em .02em;margin-top:.12em;transform:rotate(-2.5deg);border-radius:.08em}
+.open-one::before,.open-one::after{content:"";position:absolute;background:var(--lime);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);pointer-events:none}
+.open-one::before{width:.62em;height:.62em;top:-.36em;right:-.3em}
+.open-one::after{width:.4em;height:.4em;bottom:-.22em;left:-.26em;background:var(--sky)}
+@keyframes oo-pop{0%{transform:rotate(-12deg) scale(.6);opacity:0}60%{transform:rotate(1deg) scale(1.06);opacity:1}100%{transform:rotate(-2.5deg) scale(1)}}
+@keyframes oo-twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(.55) rotate(45deg)}}
+@keyframes oo-wobble{0%,100%{transform:rotate(-2.5deg)}30%{transform:rotate(-5deg) translateY(-3px)}65%{transform:rotate(.5deg)}}
+@media (prefers-reduced-motion:no-preference){
+  .open-one{animation:oo-pop .7s cubic-bezier(.2,.9,.3,1.2) .25s both}
+  .open-one::before{animation:oo-twinkle 2.4s ease-in-out infinite}
+  .open-one::after{animation:oo-twinkle 2.4s ease-in-out 1.2s infinite}
+  .w-wiggle .open-one:hover{animation:oo-wobble .5s ease-in-out}
+}
 </style>
 </head>
 <body>
@@ -548,7 +563,7 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:32px}
   <section class="field f-cream">
     <div class="wrap welcome">
       <div class="welcome-text">
-        <p class="statement" style="font-size:clamp(2.6rem,6vw,5rem)">Art spaces across San Francisco are closing. We’re opening one.</p>
+        <p class="statement" style="font-size:clamp(2.6rem,6vw,5rem)">Art spaces across San Francisco are closing. <span class="open-one">We’re opening one.</span></p>
         <p class="lede">We’re SF born and raised artists turning a family electrical warehouse in the Bayview into an art gym: studios, a print shop, a music room, a stage and a retired Muni bus. Come through. We’re at 125 Quint St, right across from Islais Creek, and we’ll leave the roll-up door open.</p>
         <p class="fine">Free masks, Narcan and water at every event. Step-free ground floor, free parking, and the T stops on 3rd St.</p>
       </div>
