@@ -336,7 +336,11 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:32px}
 /* welcome video + so far */
 .welcome{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
 @media (max-width:900px){.welcome{grid-template-columns:1fr}}
-.welcome-text{display:grid;gap:18px}
+.welcome-text{display:grid;gap:18px;align-content:start}
+.welcome-head{grid-column:1/-1;max-width:none;font-size:clamp(2.6rem,6vw,5rem)}
+@media (min-width:901px){.welcome-head{white-space:nowrap;font-size:min(4.25vw,3.6rem)}}
+.welcome-sub{max-width:none;font-size:clamp(2.6rem,5.4vw,4.6rem)}
+@media (min-width:901px){.welcome{align-items:start}}
 .video{position:relative;aspect-ratio:16/9;background:var(--ink);overflow:hidden}
 .video img,.video iframe,.video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
 .video img{opacity:.75}
@@ -497,6 +501,27 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:32px}
   .open-one::after{animation:oo-twinkle 2.4s ease-in-out 1.2s infinite}
   .w-wiggle .open-one:hover{animation:oo-wobble .5s ease-in-out}
 }
+
+/* What we're building: cards open a pop-up */
+.more-cards .block{position:relative;cursor:pointer}
+.more-cards .block:hover{outline:3px solid var(--ink);outline-offset:-3px}
+.more-btn::after{content:"";position:absolute;inset:0}
+.more-btn:focus-visible{outline:3px solid var(--magenta);outline-offset:3px}
+.b-ink .more-btn,.b-green .more-btn{border-color:var(--cream);color:var(--cream)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+dialog.more{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:2px solid var(--ink);background:var(--cream);color:var(--ink)}
+dialog.more::backdrop{background:rgba(11,11,11,.55)}
+.more-head{background:var(--b,var(--cream));padding:22px 64px 18px 24px;position:sticky;top:0;border-bottom:2px solid var(--ink)}
+.more-head h2{font-size:clamp(2.2rem,6vw,3.2rem);line-height:.92}
+.more-head p{margin-top:8px;font-size:1rem;line-height:1.45;max-width:52ch}
+.more-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:2px solid currentColor;background:transparent;color:inherit;font-size:26px;line-height:1;cursor:pointer}
+.more-x:hover{background:var(--ink);color:var(--cream)}
+.more-body{padding:18px 24px 24px;display:grid;gap:16px}
+.more-body h3{font-size:1.5rem}
+.more-body ul{margin:6px 0 0}
+.more-body .btn-row{margin-top:4px}
+@keyframes more-in{from{transform:translateY(16px) rotate(-1deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:no-preference){dialog.more[open]{animation:more-in .28s cubic-bezier(.2,.9,.3,1.15)}}
 </style>
 </head>
 <body>
@@ -562,8 +587,9 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:32px}
 
   <section class="field f-cream">
     <div class="wrap welcome">
+      <p class="statement welcome-head">Art spaces across San Francisco are closing.</p>
       <div class="welcome-text">
-        <p class="statement" style="font-size:clamp(2.6rem,6vw,5rem)">Art spaces across San Francisco are closing. <span class="open-one">We’re opening one.</span></p>
+        <p class="statement welcome-sub"><span class="open-one">We’re opening one.</span></p>
         <p class="lede">We’re SF born and raised artists turning a family electrical warehouse in the Bayview into an art gym: studios, a print shop, a music room, a stage and a retired Muni bus. Come through. We’re at 125 Quint St, right across from Islais Creek, and we’ll leave the roll-up door open.</p>
         <p class="fine">Free masks, Narcan and water at every event. Step-free ground floor, free parking, and the T stops on 3rd St.</p>
       </div>
@@ -614,14 +640,14 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:32px}
   <section class="field f-lav">
     <div class="wrap stack">
       <div class="head"><h2>What we’re building</h2><span class="cap" style="font-size:1.3rem">Many hands, over many years</span></div>
-      <div class="blocks building">
-        <div class="block b-cream"><h3>Print with us</h3><p>The screen printing studio is almost ready. Next up: open print days. Come in, pull a print, take it home.</p></div>
-        <div class="block b-pink"><h3>Record here</h3><p>Bands rehearse here now. A recording studio is next, so local artists can make their music in the neighborhood.</p></div>
-        <div class="block b-sky"><h3>Turn it up</h3><p>A sound system of our own. For our first show we borrowed the gear and gave it back the next morning.</p></div>
-        <div class="block b-mustard"><h3>Paint the walls</h3><p>Bay Area muralists are covering the warehouse in new murals, part of the Further Triennial. The walls open March 10.</p></div>
-        <div class="block b-green"><h3>Borrow the tools</h3><p>A gear library everyone can use, tracked on Community Gearbox, with training so you can use it on your own.</p></div>
-        <div class="block b-tomato"><h3>Get ready together</h3><p>Readiness trainings, shared supplies, and the bus ready to carry mutual aid when the neighborhood needs it.</p></div>
-        <div class="block b-ink"><h3>Use it free</h3><p>Room for community groups at no cost, at least twice a month, and more as membership grows.</p></div>
+      <div class="blocks building more-cards">
+        <div class="block b-cream"><h3>Print with us</h3><p>The screen printing studio is almost ready. Next up: open print days. Come in, pull a print, take it home.</p><button class="btn btn--sm more-btn" type="button" data-more="print" aria-haspopup="dialog">More<span class="sr"> about print with us</span> →</button></div>
+        <div class="block b-pink"><h3>Record here</h3><p>Bands rehearse here now. A recording studio is next, so local artists can make their music in the neighborhood.</p><button class="btn btn--sm more-btn" type="button" data-more="record" aria-haspopup="dialog">More<span class="sr"> about record here</span> →</button></div>
+        <div class="block b-sky"><h3>Turn it up</h3><p>A sound system of our own. For our first show we borrowed the gear and gave it back the next morning.</p><button class="btn btn--sm more-btn" type="button" data-more="sound" aria-haspopup="dialog">More<span class="sr"> about turn it up</span> →</button></div>
+        <div class="block b-mustard"><h3>Paint the walls</h3><p>Bay Area muralists are covering the warehouse in new murals, part of the Further Triennial. The walls open March 10.</p><button class="btn btn--sm more-btn" type="button" data-more="murals" aria-haspopup="dialog">More<span class="sr"> about paint the walls</span> →</button></div>
+        <div class="block b-green"><h3>Borrow the tools</h3><p>A gear library everyone can use, tracked on Community Gearbox, with training so you can use it on your own.</p><button class="btn btn--sm more-btn" type="button" data-more="tools" aria-haspopup="dialog">More<span class="sr"> about borrow the tools</span> →</button></div>
+        <div class="block b-tomato"><h3>Get ready together</h3><p>Readiness trainings, shared supplies, and the bus ready to carry mutual aid when the neighborhood needs it.</p><button class="btn btn--sm more-btn" type="button" data-more="ready" aria-haspopup="dialog">More<span class="sr"> about get ready together</span> →</button></div>
+        <div class="block b-ink"><h3>Use it free</h3><p>Room for community groups at no cost, at least twice a month, and more as membership grows.</p><button class="btn btn--sm more-btn" type="button" data-more="free" aria-haspopup="dialog">More<span class="sr"> about use it free</span> →</button></div>
       </div>
       <div class="btn-row"><a class="btn btn--solid" href="#membership" data-tier="supporter" data-amount="25">Help build it</a><a class="btn" href="#membership" data-tier="daytripper">Make work here</a></div>
     </div>
@@ -1549,6 +1575,70 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:32px}
   pill.querySelector('.pill-go').addEventListener('click', function(e){ e.preventDefault(); closePill(); var f = document.getElementById('list-email'); f.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'center'}); setTimeout(function(){ f.focus({preventScroll: true}); }, 400); });
 
   show((location.hash || '').slice(1) || 'home');
+})();
+</script>
+
+<dialog class="more" id="more" aria-labelledby="more-title"><div id="more-in"></div></dialog>
+<script>
+(function(){
+  var MORE = {
+    print: {b:'var(--cream)', title:'Print with us',
+      lede:'Our printmaking and silkscreening studio sits on the first floor, right by its own entrance. Ale Rubio leads it.',
+      parts:[['Where it stands',['The exposure unit is in.','A washout booth is funded through SOMArts and on its way.','We’ve block printed free shirts and totes at events like Pop Out to the Polls.']],
+             ['What’s next',['Open print days: come in, pull a print, take it home.','Printing sessions and trainings, so members can print on their own.','Maybe a darkroom upstairs.']]],
+      btns:[['Offer supplies','#contact',{topic:'inkind'}],['Make work here','#membership',{tier:'daytripper'}]]},
+    record: {b:'var(--pink)', title:'Record here',
+      lede:'The music room is upstairs in Studio 2, with a shared drum kit and mixer.',
+      parts:[['Where it stands',['Three projects share it: Mars Kumari, Intimystica and a band from our crew.','Each project gets a guaranteed night a week. The rest of the calendar is first come, first served.']],
+             ['What’s next',['A recording studio, so local artists can make their music in the neighborhood.','Better sound treatment for the room.']]],
+      btns:[['Ask about the music room','#rent',{rent:'Music room share'}],['Offer music gear','#contact',{topic:'inkind'}]]},
+    sound: {b:'var(--sky)', title:'Turn it up',
+      lede:'We built the stage by hand from scrap wood. Now it needs a sound system to match.',
+      parts:[['Where it stands',['For our first show, friends lent us the sound and lights, and the gear went back the next morning.','Today the stage runs on subwoofers, tops, a monitor and DMX lights, some of it still borrowed.']],
+             ['What’s next',['A permanent sound system of our own.','Insurance that covers the gear in the space.']]],
+      btns:[['Sponsor the sound','#contact',{topic:'sponsor'}],['Give monthly','#membership',{tier:'supporter',amount:'25'}]]},
+    murals: {b:'var(--mustard)', title:'Paint the walls',
+      lede:'Muni Raised Me 2 is part of the Further Triennial, the Northern California art show named for the bus Ken Kesey’s Merry Pranksters drove across the country.',
+      parts:[['Where it stands',['Bay Area muralists are painting the warehouse: warm reds, oranges and yellows in one room, cool blues, greens and purples in the other.','Artists are paid for their walls.','The Altared SF bus is getting a revamped interior, with magnetic panels for hanging art.']],
+             ['Dates',['Wed Mar 10, 2027: the walls open.','Sat May 1, 2027: May Day at the warehouse, our day on the Triennial’s Bayview spotlight.','Thursdays, 6–9 pm, once the show opens: gallery hours with a community art activity.']]],
+      btns:[['See the dates','#events',{}],['Sponsor a wall','#contact',{topic:'sponsor'}]]},
+    tools: {b:'var(--rail)', ink:'var(--cream)', title:'Borrow the tools',
+      lede:'A shared gear library, tracked on Community Gearbox. Dante Garcia leads our resource sharing network.',
+      parts:[['Where it stands',['We’re cataloging what’s here: the screen printing exposure unit, sewing machines, the sound system and DMX lights, a drum kit and mixer, a hydraulic pipe bender, tables and chairs, and four big air filters.']],
+             ['What’s next',['Every item gets a photo, a home in the warehouse and a note on who can use it.','Training in passport sessions, so members can use tools on their own.','Sharing gear, skills and contacts with other artist spaces in the Bayview.']]],
+      btns:[['Offer tools or gear','#contact',{topic:'inkind'}],['Join the timebank','#support',{jump:'timebank'}]]},
+    ready: {b:'var(--tomato)', title:'Get ready together',
+      lede:'We’re growing an arts resilience hub: artists getting ready for hard times together, and showing up for the Bayview when they come.',
+      parts:[['Where it stands',['We’re planning with Kayaks Unlimited, who steward Islais Creek Park across the street, and With the Wild Things, who train in first aid and rescue.','Free masks, Narcan and water at every event, and four big air filters running.']],
+             ['What’s next',['Readiness trainings at the warehouse, alongside the art.','Shared supplies stored on site.','The Altared SF bus as a supply carrier and mobile check-in point.','Plans for the risks that hit us first: king tide flooding, fire, earthquakes, smoke and outages.']]],
+      btns:[['Join the timebank','#support',{jump:'timebank'}],['Volunteer','#contact',{topic:'volunteer'}]]},
+    free: {b:'var(--ink)', ink:'var(--cream)', title:'Use it free',
+      lede:'Room for community groups at no cost, at least twice a month, case by case.',
+      parts:[['Where it stands',['Groups have used the space for organizing meetings, workshops, memorials and Indigenous dance ceremonies.']],
+             ['What’s next',['More free hours as membership grows.','Contributors’ monthly gifts help pay for free use and the community rate.']]],
+      btns:[['Ask about free use','#rent',{rent:'Something else'}],['Give monthly','#membership',{tier:'supporter',amount:'25'}]]}
+  };
+  var dlg = document.getElementById('more'), box = document.getElementById('more-in'), opener = null;
+  if (!dlg || !dlg.showModal) return;
+  function open(key){
+    var d = MORE[key]; if (!d) return;
+    box.innerHTML = '<div class="more-head" style="--b:' + d.b + (d.ink ? ';color:' + d.ink : '') + '"><h2 id="more-title">' + d.title + '</h2><p>' + d.lede + '</p>' +
+      '<button class="more-x" type="button" aria-label="Close">×</button></div><div class="more-body">' +
+      d.parts.map(function(p){ return '<div><h3>' + p[0] + '</h3><ul class="ticks">' + p[1].map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul></div>'; }).join('') +
+      '<div class="btn-row">' + d.btns.map(function(b, i){
+        var attrs = Object.keys(b[2]).map(function(k){ return ' data-' + k + '="' + b[2][k] + '"'; }).join('');
+        return '<a class="btn' + (i === 0 ? ' btn--solid' : '') + '" href="' + b[1] + '"' + attrs + '>' + b[0] + '</a>'; }).join('') + '</div></div>';
+    dlg.showModal(); dlg.scrollTop = 0;
+  }
+  document.addEventListener('click', function(e){
+    var card = e.target.closest && e.target.closest('.more-cards .block');
+    if (card) { var b = card.querySelector('[data-more]'); if (b) { opener = b; open(b.getAttribute('data-more')); } return; }
+  });
+  dlg.addEventListener('click', function(e){
+    if (e.target === dlg || e.target.closest('.more-x')) { dlg.close(); return; }
+    if (e.target.closest('a')) dlg.close();
+  });
+  dlg.addEventListener('close', function(){ if (opener) opener.focus({preventScroll:true}); });
 })();
 </script>
 
