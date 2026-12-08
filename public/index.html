@@ -1554,8 +1554,8 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:32px}
 // Visitors' own choices are remembered on their device. You can also share a link
 // with ?whimsy=all, ?whimsy=off or ?whimsy=wiggle,sparkles in it.
 var WHIMSY = {
-  panel: true,
-  defaults: { wiggle: false, sparkles: false, confetti: false }
+  panel: false,
+  defaults: { wiggle: true, sparkles: true, confetti: true }
 };
 (function(){
   var KEYS = ['wiggle', 'sparkles', 'confetti'];
@@ -1563,7 +1563,8 @@ var WHIMSY = {
   var COLORS = ['var(--lime)', 'var(--magenta)', 'var(--mustard)', 'var(--sky)', 'var(--tomato)', 'var(--lav)', 'var(--ink)', 'var(--pink)'];
   var root = document.documentElement, state = {};
   KEYS.forEach(function(k){ state[k] = !!WHIMSY.defaults[k]; });
-  try { var saved = JSON.parse(localStorage.getItem('sfc-whimsy') || 'null'); if (saved) KEYS.forEach(function(k){ if (k in saved) state[k] = !!saved[k]; }); } catch(e){}
+  // with the panel hidden, everyone gets the defaults (old saved choices are ignored)
+  if (WHIMSY.panel) try { var saved = JSON.parse(localStorage.getItem('sfc-whimsy') || 'null'); if (saved) KEYS.forEach(function(k){ if (k in saved) state[k] = !!saved[k]; }); } catch(e){}
   var q = new URLSearchParams(location.search).get('whimsy');
   if (q) { var want = q.toLowerCase().split(','); KEYS.forEach(function(k){ state[k] = want.indexOf('all') > -1 || want.indexOf(k) > -1; }); }
 
