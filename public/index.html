@@ -193,6 +193,13 @@ a.crop:hover img,a:hover>.crop img{transform:scale(1.04)}
 
 /* blocks */
 .blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:clamp(14px,2vw,22px)}
+.blocks.ways{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.blocks.ways .block h3{font-size:clamp(1.7rem,2.3vw,2.1rem)}
+.blocks.ways .block{align-content:stretch;grid-template-rows:auto 1fr auto}
+.blocks.ways .block{padding:20px 18px 20px}
+.blocks.ways .btn{white-space:nowrap;padding-left:.7em;padding-right:.7em}
+@media (min-width:1200px){.blocks.ways{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:700px) and (max-width:1199px){.blocks.ways{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .block{background:var(--b,var(--cream));padding:22px 22px 24px;display:grid;gap:10px;align-content:start}
 .block h3{font-size:clamp(1.9rem,2.8vw,2.4rem)}
 .block p{font-size:.9688rem;line-height:1.5}
@@ -661,6 +668,14 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
         <p class="mix-total"><span>111 founding supporters</span><b>$3,000 a month</b></p>
       </div>
       <p class="fine" style="max-width:62ch">Any amount from $5 a month counts. Artists who want to make work here can also join as <a href="#membership" data-tier="daytripper">members</a>.</p>
+      <div class="head" style="margin-top:clamp(12px,2vw,24px)"><h2 style="font-size:clamp(2.2rem,4.4vw,3.4rem)">Back us without a membership</h2></div>
+      <div class="blocks ways">
+        <div class="block b-pink"><h3>Give monthly</h3><p>Become a founding supporter from $5 a month, no membership needed. You still get the perks: the founders wall, snail mail art, 15% off and a vote.</p><a class="btn btn--sm" href="#membership" data-tier="supporter" data-amount="25">Give monthly</a></div>
+        <div class="block b-mustard"><h3>Give once</h3><p>Make a one-time gift toward rent, artist stipends and materials, through our fiscal sponsor SOMArts.</p><a class="btn btn--sm" href="#contact" data-topic="donate">Ask how to give</a></div>
+        <div class="block b-lav"><h3>Give your time</h3><p>Welcome people at the door, help run an event, join a work day, or add what you can share to the timebank.</p><a class="btn btn--sm" href="#support" data-jump="timebank">Join the timebank</a></div>
+        <div class="block b-cream"><h3>Give in kind</h3><p>We’re building a gear library. Screen printing supplies, sewing machines and notions, tools, music gear and art materials all get used.</p><a class="btn btn--sm" href="#contact" data-topic="inkind">Offer materials</a></div>
+        <div class="block b-green"><h3>Sponsor or partner</h3><p>Organizations and businesses can join as a Partner Org or sponsor a show, a workshop series or a season.</p><a class="btn btn--sm" href="#contact" data-topic="sponsor">Talk to us</a></div>
+      </div>
     </div>
   </section>
 
@@ -1125,7 +1140,7 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
       <p class="lede">Here’s exactly where your support goes. We’re fiscally sponsored by <a href="https://somarts.org/" target="_blank" rel="noopener">SOMArts</a>.</p>
       <div class="head" style="margin-top:8px"><h2 style="font-size:clamp(2.2rem,4.4vw,3.4rem)">Back us without a membership</h2></div>
       <p class="lede" style="max-width:60ch">You don’t have to make art here to help this place happen. Give monthly, give once, give your time or give gear.</p>
-      <div class="blocks">
+      <div class="blocks ways">
         <div class="block b-pink"><h3>Give monthly</h3><p>Become a founding supporter from $5 a month, no membership needed. You still get the perks: the founders wall, snail mail art, 15% off and a vote.</p><a class="btn btn--sm" href="#membership" data-tier="supporter" data-amount="25">Give monthly</a></div>
         <div class="block b-mustard"><h3>Give once</h3><p>Make a one-time gift toward rent, artist stipends and materials, through our fiscal sponsor SOMArts.</p><a class="btn btn--sm" href="#contact" data-topic="donate">Ask how to give</a></div>
         <div class="block b-lav"><h3>Give your time</h3><p>Welcome people at the door, help run an event, join a work day, or add what you can share to the timebank.</p><a class="btn btn--sm" href="#support" data-jump="timebank">Join the timebank</a></div>
