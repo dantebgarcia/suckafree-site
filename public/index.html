@@ -528,6 +528,12 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
 @keyframes more-in{from{transform:translateY(16px) rotate(-1deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:no-preference){dialog.more[open]{animation:more-in .28s cubic-bezier(.2,.9,.3,1.15)}}
 #join-form-sec[data-mode] .join-tabs{display:none}
+#join-form-sec[data-mode="support"]{background:none;padding:clamp(8px,2vw,24px) 0 0;border-top:2px solid var(--ink);margin-top:clamp(8px,2vw,20px)}
+#join-form-sec[data-mode="support"]>.wrap{max-width:none;padding:0}
+#join-form-sec[data-mode="support"] #join-head{font-size:clamp(2.2rem,4.4vw,3.6rem)}
+#join-form-sec[data-mode="support"] #jp-supporter .join-intro{display:none}
+#join-form-sec[data-mode="support"] .quick{gap:10px}
+#join-form-sec[data-mode="support"] .quick button{font-weight:800;font-stretch:66%;font-size:clamp(1.7rem,3vw,2.4rem);line-height:1;padding:12px 18px 10px}
 </style>
 </head>
 <body>
@@ -1092,7 +1098,7 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
         </div>
         <div class="btn-row"><button class="btn btn--solid" type="submit" id="join-submit">Become a founding supporter</button></div>
         <div class="status" id="join-status" role="status" hidden></div>
-        <p class="fine">After you sign up, we will send you a secure link to set up your monthly payment. Artist members also get an invite to a passport session. Change your amount or cancel anytime by emailing suckafreecollective415@gmail.com. To give a one-time gift instead, <a href="#support">see ways to support</a>.</p>
+        <p class="fine">Want your gift to go through our fiscal sponsor, SOMArts? Say so in the notes. After you sign up, we will send you a secure link to set up your monthly payment. Artist members also get an invite to a passport session. Change your amount or cancel anytime by emailing suckafreecollective415@gmail.com. To give a one-time gift instead, <a href="#support">see ways to support</a>.</p>
       </form>
     </div>
   </section>
@@ -1127,18 +1133,13 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
         <h2>Founding Community Supporters</h2>
         <p class="lede">Founding Community Supporters give every month to get this warehouse off the ground, and pay it forward so that others can be artists here. Give what fits your life. Every amount counts toward the $3,000.</p>
       </div>
-      <div class="stack" style="gap:14px">
-        <h3 style="font-size:clamp(1.8rem,2.8vw,2.3rem)">Choose your monthly gift</h3>
-        <div class="amounts"><a href="#support" data-tier="supporter" data-amount="10">$10<small>a month</small></a><a href="#support" data-tier="supporter" data-amount="25">$25<small>a month</small></a><a href="#support" data-tier="supporter" data-amount="50">$50<small>a month</small></a><a href="#support" data-tier="supporter" data-amount="100">$100<small>a month</small></a><a href="#support" data-tier="supporter" data-amount="250">$250<small>a month</small></a><a href="#support" data-tier="supporter" data-amount="">Your amount<small>from $5</small></a></div>
-      </div>
       <div class="patron-grid">
         <div><h3>What your support makes possible</h3><ul class="ticks"><li>Pay-what-you-can memberships, so money is never the reason someone can’t make art here</li><li>Studios working artists can afford, in a city that keeps pricing them out</li><li>A print shop and music room open to the whole community</li><li>A sound system of our own, a recording studio and a shared gear library</li><li>Workshops where teaching artists get paid and tickets stay cheap</li><li>Free use of the space for community groups, at least twice a month</li></ul></div>
         <div><h3>Founding supporter perks</h3><ul class="ticks"><li>Your name on the founders wall at the warehouse</li><li>An invite to the founders party</li><li>Snail mail art from the crew every season: prints, zines, stickers</li><li>15% off events and workshops</li><li>Early invites and supporters-only events</li><li>A vote in each season’s programming survey</li><li>First in line when studios and memberships open up</li><li>At $100 a month or more: a thank-you print from our screen printing studio</li></ul></div>
       </div>
-      <p class="fine" style="max-width:64ch">Want your gift to go through our fiscal sponsor, SOMArts? Say so in the form and we will follow up.</p>
+      <div id="join-slot-support"></div>
     </div>
   </section>
-  <div id="join-slot-support"></div>
   <section class="field f-cream">
     <div class="wrap stack">
       <p class="statement" style="max-width:20ch">Artists across this city are being priced out. We’re building a place that stays.</p>
@@ -1333,8 +1334,7 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
     if (sec.parentNode !== slot) { slot.appendChild(sec); var st = document.getElementById('join-status'); if (st) st.hidden = true; }
     var sup = name === 'support';
     sec.setAttribute('data-mode', name);
-    sec.classList.toggle('f-lav', !sup); sec.classList.toggle('f-sky', sup);
-    document.getElementById('join-head').textContent = sup ? 'Become a founding supporter' : 'Become a member';
+    document.getElementById('join-head').textContent = sup ? 'Choose your monthly gift' : 'Become a member';
     setTimeout(function(){
       var r = document.querySelector('input[name="tier"]:checked');
       if (sup && (!r || r.value !== 'supporter')) pickTier('supporter');
