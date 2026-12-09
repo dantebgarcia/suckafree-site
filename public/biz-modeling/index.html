@@ -182,6 +182,22 @@ footer{color:var(--muted);font-size:14px}
 .levers .panel{container-type:inline-size;align-content:start}
 .ins1{display:grid;gap:8px}
 @container (max-width:270px){.levers .panel .in{grid-template-columns:minmax(0,1fr);gap:4px}.levers .panel .in input{max-width:160px}}
+.capgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.capgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.capgrid{grid-template-columns:minmax(0,1fr)}}
+.cap{border:1.5px solid var(--ink);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg);min-width:0}
+.cap .k{font:750 15px/1.2 var(--f)}
+.cap .v{font:850 40px/1 var(--f-d);font-stretch:112%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cap .v small{font:500 15px var(--f);color:var(--muted)}
+.cap .why{font-size:13px;color:var(--ink2);margin-top:auto}
+.ctrack{position:relative;height:10px;border-radius:5px;background:var(--panel);overflow:hidden}
+.ctrack span{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.cap .pill{width:auto;align-self:flex-start;white-space:normal;line-height:1.3;padding:4px 10px}
+.fbudget{display:grid;gap:8px}
+.fbar{position:relative;display:flex;height:30px;border-radius:6px;background:var(--panel);gap:2px}
+.fbar span{display:block;height:100%}
+.fbar span:first-child{border-radius:6px 0 0 6px}
+.fbar i{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}
 </style>
 </head>
 <body>
@@ -216,6 +232,24 @@ footer{color:var(--muted);font-size:14px}
     <div class="fig1"><span class="k">Open-floor load</span><span class="v" id="f-load">–</span><span id="f-load-s"></span></div>
   </div>
 
+  <section aria-labelledby="h-week">
+    <div class="sec-h"><h2 id="h-week">The week</h2><p class="note" id="week-note"></p></div>
+    <div class="board" id="board"></div>
+    <div class="legend" id="board-legend"></div>
+    <details open><summary>Set the hours for each day</summary>
+      <div class="days" id="days" style="margin-top:10px"></div>
+      <p class="small" style="margin-top:8px">Open studio days are staffed by a paid floor lead (or a work-trader for some shifts). Rental days are for events and private bookings, staffed from the rental fee. Lean, Core and Full at the top load a preset week.</p>
+    </details>
+  </section>
+
+  <section aria-labelledby="h-caps">
+    <div class="sec-h"><h2 id="h-caps">What these hours can hold</h2><p class="note" id="caps-note"></p></div>
+    <div class="panel fbudget"><div class="fbar" id="fbar"></div><div class="legend" id="fbar-legend"></div></div>
+    <div class="capgrid" id="capgrid"></div>
+    <div class="levers"><div class="panel"><h3>What sets the caps</h3><div class="ins1" id="ins-caps"></div></div></div>
+    <p class="small">Every cap shares the same floor. Each one assumes the other groups stay where they are, so filling one lowers the others.</p>
+  </section>
+
   <section aria-labelledby="h-tiers">
     <div class="sec-h"><h2 id="h-tiers">Memberships</h2><p class="note">Change each tier's price, how many people join and how many classes it includes. The bar shows where a full-price membership goes.</p></div>
     <div class="cards" id="cards"></div>
@@ -223,7 +257,7 @@ footer{color:var(--muted);font-size:14px}
   </section>
 
   <section aria-labelledby="h-adj">
-    <div class="sec-h"><h2 id="h-adj">The big levers</h2><p class="note">The main numbers behind classes, staff, drop-ins, partners and the community rate. Everything else stays at the full model's numbers.</p></div>
+    <div class="sec-h"><h2 id="h-adj">The big levers</h2><p class="note">The main numbers behind classes, staff, drop-ins, partners and the community rate. Studio rent, rentals and building costs stay at the full model's numbers.</p></div>
     <div class="levers">
       <div class="panel"><h3>Classes</h3><div class="ins1" id="ins-cls"></div><p class="small" id="cls-note2"></p></div>
       <div class="panel"><h3>Wages and roles</h3><div class="ins1" id="ins-pay"></div><p class="small" id="pay-note2"></p></div>
@@ -250,7 +284,7 @@ footer{color:var(--muted);font-size:14px}
     <div class="sec-h"><h2 id="h-fixed">Held steady</h2><p class="note" id="fixed-note"></p></div>
   </section>
 
-  <footer>Working model for the Sucka Free core team; not linked from the site menu. Planning model, not financial, tax or legal advice. A simpler view of the full Art Gym Membership model: the weekly schedule, studio rent, rentals, building costs and growth stay at its numbers. Work trade in exchange for a membership may count as paid work under California law; check with SOMArts.</footer>
+  <footer>Working model for the Sucka Free core team; not linked from the site menu. Planning model, not financial, tax or legal advice. A simpler view of the full Art Gym Membership model: studio rent, rentals, building costs and growth stay at its numbers. Work trade in exchange for a membership may count as paid work under California law; check with SOMArts.</footer>
 </div></div>
 
 <script>
@@ -266,7 +300,7 @@ const PLANS={
 const IN=[
  ["r_price","Average starter gift",25,1,"$","estimate","Any amount from $5"],["r_n","Starters",60,1,"","estimate","Giving monthly, not buying a membership"],["r_cr","Classes included",0,1,"","estimate",""],
  ["dt_price","Open Studio price",75,5,"$","docs","Crew meeting: $75–100"],["dt_n","Open Studio members",45,1,"","estimate",""],["dt_cr","Classes included",1,1,"","estimate",""],
- ["no_price","Keyholder price",200,5,"$","docs","Dec 8 audit: about $200 for keys"],["no_n","Keyholders",15,1,"","estimate",""],["no_cr","Classes included",4,1,"","estimate",""],["no_cap","Keyholder spots",0,1,"","estimate","0 = not set yet"],
+ ["no_price","Keyholder price",200,5,"$","docs","Dec 8 audit: about $200 for keys"],["no_n","Keyholders",15,1,"","estimate",""],["no_cr","Classes included",4,1,"","estimate",""],["no_cap","Keyholder spots",0,1,"","estimate","0 = not set yet"],["key_store","Keyholder storage spots",15,1,"","docs","Room notes: storage fits 15–20"],
  ["wt_n","Work-traders",4,1,"","estimate","Free membership for front desk shifts"],["wt_hrs","Front desk hours each a week",4,1,"h","estimate",""],["wt_max","Share of open hours work trade can cover",50,5,"%","estimate","A paid lead still opens and closes"],
  ["po_price","Partner Org price",200,10,"$","estimate",""],["po_n","Partner orgs",2,1,"","estimate",""],
  ["comm_share","Spots on the community rate",25,5,"%","estimate","Open Studio and Keyholder"],["comm_disc","Community rate discount",40,5,"%","estimate",""],
@@ -382,6 +416,7 @@ function buildInputs(){
   fill("ins-drop",["cl_drop","cl_drop_n"]);
   fill("ins-po",["po_price","po_n"]);
   fill("ins-comm",["comm_share","comm_disc"]);
+  fill("ins-caps",["conc","key_store","wt_hrs","wt_max"]);
 }
 function syncInputs(){document.querySelectorAll("[data-key]").forEach(el=>{const k=el.dataset.key;if(el.type==="checkbox")el.checked=!!S[k];else if(document.activeElement!==el)el.value=S[k];});}
 const STAFFKEYS=["second_hrs","mgr_hrs","clean_hrs"];
@@ -458,8 +493,8 @@ const TIERS=[
  {id:"no",name:"Keyholder",sub:"Keys to the space",floor:true,prem:true,perks:["Everything in Open Studio","Own key: come in any hour","Storage shelf","First pick on print and music room blocks","Two guest passes a month"]},
 ];
 function spots(id){const m=model(S,SCHED);
-  if(id==="no")return "";if(false)return S.no_cap>0?`<div class="pill ${S.no_n>=S.no_cap?"crit":S.no_cap-S.no_n<=3?"warn":"good"}">${Math.max(0,S.no_cap-Math.round(S.no_n))} of ${S.no_cap} key spots open</div>`:`<div class="small">Key spots: set a number below to show spots left.</div>`;
-  if(id==="dt")return `<div class="pill ${m.util<=0.75?"good":m.util<=1?"warn":"crit"}">Floor holds about ${m.comfort} open-studio members</div>`;
+  if(id==="no"){const c=caps(m);return `<div class="pill ${S.no_n>c.kh?"crit":S.no_n>=c.kh?"warn":"good"}">${Math.round(S.no_n)} of ${c.kh} key spots</div>`;}if(false)return S.no_cap>0?`<div class="pill ${S.no_n>=S.no_cap?"crit":S.no_cap-S.no_n<=3?"warn":"good"}">${Math.max(0,S.no_cap-Math.round(S.no_n))} of ${S.no_cap} key spots open</div>`:`<div class="small">Key spots: set a number below to show spots left.</div>`;
+  if(id==="dt"){const c=caps(m);return `<div class="pill ${S.dt_n>c.os?"crit":S.dt_n>=c.os?"warn":"good"}">${Math.round(S.dt_n)} of ${c.os} open-studio spots at these hours</div>`;}
   return "";}
 function wtCard(){const m=model(S,SCHED),dt=S.dt_price;
   return `<article class="card"><div><div class="nm">Work trade</div><div class="sub">Free membership for front desk shifts</div></div>
@@ -580,6 +615,36 @@ function renderRamp(){if(!$("ch-mem"))return;RAMP=ramp(S,SCHED);
     (be>=0?`Months turn positive from ${MONTHS[be]}. `:`Months don't turn positive within two years at this growth. `)+`By December 2028: ${Math.round(end.R+end.DT+end.NO)} members, ${Math.round(end.DT+end.NO)} of them using the floor.`;
 }
 
+function caps(m){
+  const budget=0.75*m.supply;
+  const per={os:S.v_dt*S.vh,kh:S.v_no*0.6*S.vh,wt:S.v_dt*S.vh,dp:S.vh/W};
+  const use={os:S.dt_n*per.os,kh:S.no_n*per.kh,wt:S.wt_n*per.wt,dp:S.dp_n*per.dp};
+  const used=use.os+use.kh+use.wt+use.dp,left=budget-used;
+  const fl=(have,p)=>p>0?Math.max(0,Math.floor(have+left/p)):0;
+  const wtHours=S.wt_hrs>0?Math.floor(m.floorH*S.wt_max/100/S.wt_hrs):0;
+  const khFloor=fl(S.no_n,per.kh);
+  return {budget,use,used,left,per,os:fl(S.dt_n,per.os),kh:Math.min(S.key_store,khFloor),khFloor,wt:Math.min(wtHours,fl(S.wt_n,per.wt)),wtHours,dp:fl(S.dp_n,per.dp),
+    slots:placeClasses(SCHED,999,S.cl_len).placed.length,evDays:DAYS.filter(d=>SCHED[d][0]!=="open")};
+}
+function renderCaps(m){
+  if(!$("capgrid"))return;
+  const c=caps(m),mx=Math.max(c.budget,c.used,1);
+  const seg=[["os","Open Studio","var(--sky)"],["kh","Keyholders (staffed hours)","var(--owl)"],["wt","Work-traders","var(--good)"],["dp","Day passes","var(--rent)"]];
+  $("fbar").innerHTML=seg.map(([k,l,col])=>c.use[k]>0?`<span title="${l}: ${n1(c.use[k])} h/wk" style="width:${c.use[k]/mx*100}%;background:${col}"></span>`:"").join("")+`<i style="left:${c.budget/mx*100}%" title="Comfortable limit"></i>`;
+  $("fbar-legend").innerHTML=seg.map(([k,l,col])=>`<span><i style="background:${col}"></i>${l} <b>${Math.round(c.use[k])} h</b></span>`).join("")+`<span><i style="background:var(--ink);width:3px"></i>Comfortable limit <b>${Math.round(c.budget)} h</b></span>`;
+  $("caps-note").innerHTML=`${n1(m.oh)} staffed hours a week × ${S.conc} people at once is ${Math.round(m.supply)} floor hours. Keeping it comfortable (75% full) leaves <b>${Math.round(c.budget)}</b>. Members and day passes use ${Math.round(c.used)}, so there's ${c.left>=0?`room for about <b>${Math.round(c.left)}</b> more floor hours a week`:`<b>${Math.round(-c.left)} hours too many</b>; add hours or cap sign-ups`}.`;
+  const tile=(k,have,max,why,col)=>{const over=have>max,full=!over&&have>=max,w=max>0?Math.min(100,have/max*100):(have>0?100:0);
+    const st=over?`<span class="pill crit">Over by ${Math.ceil(have-max)}</span>`:full?`<span class="pill warn">At the cap</span>`:`<span class="pill good">Room for ${Math.floor(max-have)} more</span>`;
+    return `<div class="cap"><span class="k">${k}</span><span class="v">${Math.round(have)}<small> of ${max}</small></span><div class="ctrack"><span style="width:${w}%;background:${over?"var(--crit)":col}"></span></div>${st}<span class="why">${why}</span></div>`;};
+  const ev=c.evDays.length;
+  $("capgrid").innerHTML=
+    tile("Open Studio members",S.dt_n,c.os,`Set by staffed hours and floor space: each visits about ${S.v_dt} times a week for ${S.vh} hours.`,"var(--sky)")+
+    tile("Keyholders",S.no_n,c.kh,`Storage fits ${S.key_store}; the floor allows ${c.khFloor}. About 40% of their visits are after hours.`,"var(--owl)")+
+    tile("Work-traders",S.wt_n,c.wt,`${S.wt_hrs}-hour front desk shifts covering up to ${S.wt_max}% of ${n1(m.floorH)} floor hours fit ${c.wtHours} people.`,"var(--good)")+
+    tile("Day passes a month",S.dp_n,c.dp,`Floor room left after members, at one ${S.vh}-hour visit per pass.`,"var(--rent)")+
+    tile("Classes a week",Math.round(m.clsW),c.slots,`${S.cl_len}-hour classes that fit inside open-studio hours, in the print or textile room.`,"var(--mag)")+
+    `<div class="cap"><span class="k">Days free for events</span><span class="v">${ev}<small> a week</small></span><div class="ctrack"><span style="width:${ev/7*100}%;background:var(--c-rent)"></span></div><span class="pill ${ev>0?"good":"warn"}">${ev>0?esc(c.evDays.join(", ")):"None free"}</span><span class="why">Days without open studio. Events on open-studio days take the floor from members, so book them on these days or after close.</span></div>`;
+}
 function renderSimple(m){
   const b=1+S.burden/100,plan=PLAN==="custom"?"custom":PLANS[PLAN].name;
   $("pay-note2").textContent=`Payroll is ${money(m.payroll)} a month: a floor lead for ${n1(m.floorH-m.wtH)} hours a week (${plan} hours, after work trade), the manager, and ${S.clean_hrs} hours of cleaning, plus ${S.burden}% payroll taxes.`;
@@ -589,11 +654,12 @@ function renderSimple(m){
   $("fixed-note").textContent=`Studios and the music room ${money(m.studios)} a month, rentals and events ${money(m.rentals+m.events)}, building costs ${money(m.fixed)} including the back-tax and HOA repayment, insurance, software and repairs ${money(S.ins+S.soft+S.reserve)}. The full model has inputs for these.`;
 }
 function render(){const m=model(S,SCHED),sv=solve(S,SCHED);
-  renderSimple(m);renderFigs(m,sv);renderBoard(m);renderPlans();renderCards();renderPay(m);renderClasses(m);renderMonth(m,sv);renderRamp();syncInputs();}
+  renderSimple(m);renderCaps(m);renderFigs(m,sv);renderBoard(m);renderPlans();renderCards();renderPay(m);renderClasses(m);renderMonth(m,sv);renderRamp();syncInputs();}
 
 document.addEventListener("focusout",e=>{if(e.target.closest&&e.target.closest("#cards"))setTimeout(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest("#cards")))renderCards();},0);});
 $("plans").addEventListener("click",e=>{const b=e.target.closest("button[data-plan]");if(!b)return;applyPlan(b.dataset.plan);buildDays();render();});
 $("reset").addEventListener("click",()=>{resetAll();buildInputs();buildDays();render();});
+new ResizeObserver(()=>renderBoard(model(S,SCHED))).observe($("board"));
 buildInputs();buildDays();render();
 window.__gym={model,solve,ramp,PLANS,get S(){return S},get SCHED(){return SCHED}};
 }
