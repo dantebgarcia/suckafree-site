@@ -527,6 +527,7 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
 .more-body .btn-row{margin-top:4px}
 @keyframes more-in{from{transform:translateY(16px) rotate(-1deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:no-preference){dialog.more[open]{animation:more-in .28s cubic-bezier(.2,.9,.3,1.15)}}
+#join-form-sec[data-mode] .join-tabs{display:none}
 </style>
 </head>
 <body>
@@ -583,8 +584,8 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
     <div class="hero-labels">
       <span class="label hero-tag">An art gym at 3rd and Quint</span>
       <div class="hero-name">
-        <a class="label" href="#membership">Help us launch an art gym in SF</a>
-        <a class="label label--ink" href="#membership">Founding supporters drive · $3,000 a month by 415 Day</a>
+        <a class="label" href="#support">Help us launch an art gym in SF</a>
+        <a class="label label--ink" href="#support">Founding supporters drive · $3,000 a month by 415 Day</a>
       </div>
     </div>
   </div>
@@ -611,7 +612,7 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
         <span class="label">Our shared goal</span>
         <p class="goal-big">$3,000 a month</p>
         <p class="lede">from Founding Community Supporters by 415 Day, April 15, 2027. That’s what it takes to get this place off the ground: studios artists can afford, a print shop and music room open to everyone, a stage with our own sound, and free space for community groups.</p>
-        <div class="btn-row"><a class="btn btn--solid" href="#membership" data-tier="supporter" data-amount="25">Become a founding supporter</a><a class="btn" href="#membership" data-tier="daytripper">Artist membership</a></div>
+        <div class="btn-row"><a class="btn btn--solid" href="#support" data-tier="supporter" data-amount="25">Become a founding supporter</a><a class="btn" href="#membership" data-tier="daytripper">Artist membership</a></div>
       </div>
       <div class="drive drive--light" aria-live="polite">
         <p class="drive-num"><b class="founding-money">—</b><span> of $3,000 a month pledged</span></p>
@@ -654,23 +655,23 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
         <div class="block b-tomato" role="button" tabindex="0" data-more="ready" aria-haspopup="dialog"><h3>Get ready together</h3><p>Readiness trainings, shared supplies, and the bus ready to carry mutual aid when the neighborhood needs it.</p></div>
         <div class="block b-ink" role="button" tabindex="0" data-more="free" aria-haspopup="dialog"><h3>Use it free</h3><p>Room for community groups at no cost, at least twice a month, and more as membership grows.</p></div>
       </div>
-      <div class="btn-row"><a class="btn btn--solid" href="#membership" data-tier="supporter" data-amount="25">Help build it</a><a class="btn" href="#membership" data-tier="daytripper">Make work here</a></div>
+      <div class="btn-row"><a class="btn btn--solid" href="#support" data-tier="supporter" data-amount="25">Help build it</a><a class="btn" href="#membership" data-tier="daytripper">Make work here</a></div>
     </div>
   </section>
 
   <section class="field f-sky">
     <div class="wrap stack">
-      <div class="head"><h2>It takes all kinds</h2><a class="btn btn--sm" href="#membership">Become a supporter</a></div>
+      <div class="head"><h2>It takes all kinds</h2><a class="btn btn--sm" href="#support" data-tier="supporter">Become a supporter</a></div>
       <p class="lede" style="max-width:58ch">No one has to carry this alone. Here’s how 111 of us get to $3,000 a month, each giving what fits.</p>
       <div class="mix">
         <div class="mix-bar" aria-hidden="true"><i class="pat-stripe" style="flex:500"></i><i class="pat-dots" style="flex:1000"></i><i class="pat-check" style="flex:750"></i><i class="pat-wave" style="flex:500"></i><i class="pat-gold" style="flex:250"></i></div>
-        <div class="mix-rows"><a class="mix-row" href="#membership" data-tier="supporter" data-amount="10"><span class="sw pat-stripe"></span><b>50 neighbors</b><span class="mix-at">at $10 a month</span><span class="mix-sum">$500</span><i>Give $10 →</i></a><a class="mix-row" href="#membership" data-tier="supporter" data-amount="25"><span class="sw pat-dots"></span><b>40 neighbors</b><span class="mix-at">at $25 a month</span><span class="mix-sum">$1,000</span><i>Give $25 →</i></a><a class="mix-row" href="#membership" data-tier="supporter" data-amount="50"><span class="sw pat-check"></span><b>15 neighbors</b><span class="mix-at">at $50 a month</span><span class="mix-sum">$750</span><i>Give $50 →</i></a><a class="mix-row" href="#membership" data-tier="supporter" data-amount="100"><span class="sw pat-wave"></span><b>5 neighbors</b><span class="mix-at">at $100 a month</span><span class="mix-sum">$500</span><i>Give $100 →</i></a><a class="mix-row" href="#membership" data-tier="supporter" data-amount="250"><span class="sw pat-gold"></span><b>1 neighbor</b><span class="mix-at">at $250 a month</span><span class="mix-sum">$250</span><i>Give $250 →</i></a></div>
+        <div class="mix-rows"><a class="mix-row" href="#support" data-tier="supporter" data-amount="10"><span class="sw pat-stripe"></span><b>50 neighbors</b><span class="mix-at">at $10 a month</span><span class="mix-sum">$500</span><i>Give $10 →</i></a><a class="mix-row" href="#support" data-tier="supporter" data-amount="25"><span class="sw pat-dots"></span><b>40 neighbors</b><span class="mix-at">at $25 a month</span><span class="mix-sum">$1,000</span><i>Give $25 →</i></a><a class="mix-row" href="#support" data-tier="supporter" data-amount="50"><span class="sw pat-check"></span><b>15 neighbors</b><span class="mix-at">at $50 a month</span><span class="mix-sum">$750</span><i>Give $50 →</i></a><a class="mix-row" href="#support" data-tier="supporter" data-amount="100"><span class="sw pat-wave"></span><b>5 neighbors</b><span class="mix-at">at $100 a month</span><span class="mix-sum">$500</span><i>Give $100 →</i></a><a class="mix-row" href="#support" data-tier="supporter" data-amount="250"><span class="sw pat-gold"></span><b>1 neighbor</b><span class="mix-at">at $250 a month</span><span class="mix-sum">$250</span><i>Give $250 →</i></a></div>
         <p class="mix-total"><span>111 founding supporters</span><b>$3,000 a month</b></p>
       </div>
       <p class="fine" style="max-width:62ch">Any amount from $5 a month counts. Artists who want to make work here can also join as <a href="#membership" data-tier="daytripper">members</a>.</p>
       <div class="head" style="margin-top:clamp(12px,2vw,24px)"><h2 style="font-size:clamp(2.2rem,4.4vw,3.4rem)">Back us without a membership</h2></div>
       <div class="blocks ways">
-        <div class="block b-pink"><h3>Give monthly</h3><p>Become a founding supporter from $5 a month, no membership needed. You still get the perks: the founders wall, snail mail art, 15% off and a vote.</p><a class="btn btn--sm" href="#membership" data-tier="supporter" data-amount="25">Give monthly</a></div>
+        <div class="block b-pink"><h3>Give monthly</h3><p>Become a founding supporter from $5 a month, no membership needed. You still get the perks: the founders wall, snail mail art, 15% off and a vote.</p><a class="btn btn--sm" href="#support" data-tier="supporter" data-amount="25">Give monthly</a></div>
         <div class="block b-mustard"><h3>Give once</h3><p>Make a one-time gift toward rent, artist stipends and materials, through our fiscal sponsor SOMArts.</p><a class="btn btn--sm" href="#contact" data-topic="donate">Ask how to give</a></div>
         <div class="block b-lav"><h3>Give your time</h3><p>Welcome people at the door, help run an event, join a work day, or add what you can share to the timebank.</p><a class="btn btn--sm" href="#support" data-jump="timebank">Join the timebank</a></div>
         <div class="block b-cream"><h3>Give in kind</h3><p>We’re building a gear library. Screen printing supplies, sewing machines and notions, tools, music gear and art materials all get used.</p><a class="btn btn--sm" href="#contact" data-topic="inkind">Offer materials</a></div>
@@ -1039,43 +1040,8 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
 
 <!-- ======================= MEMBERSHIP ======================= -->
 <section data-view="membership" hidden>
-  <div class="page-head" style="--f:var(--pink)"><div class="wrap"><div><h1>Membership</h1><p class="sub"><span class="label">Founding supporters &amp; artist membership</span></p></div><div class="crop oval"><img src="img/crew.webp" alt="Collective members waving behind the Sucka Free Collective banner" loading="lazy" style="object-position:50% 30%"></div></div></div>
+  <div class="page-head" style="--f:var(--pink)"><div class="wrap"><div><h1>Membership</h1><p class="sub"><span class="label">Make work here</span></p></div><div class="crop oval"><img src="img/crew.webp" alt="Collective members waving behind the Sucka Free Collective banner" loading="lazy" style="object-position:50% 30%"></div></div></div>
   <div class="bars" aria-hidden="true"></div>
-  <section class="field f-cream">
-    <div class="wrap stack">
-      <p class="statement" style="max-width:18ch">Help us get this off the ground.</p>
-      <div class="split" style="align-items:start">
-        <div class="prose">
-          <p class="lede">Year one in the warehouse. We’re asking our people to become Founding Community Supporters: give every month, whatever fits, until together we hit $3,000 a month by 415 Day, April 15, 2027.</p>
-          <p>That gets the print shop and music room open to all, a sound system of our own, and studios working artists can afford. Want to make work here too? <a href="#membership" data-tier="daytripper">Artist membership</a> is below.</p>
-          <div class="btn-row"><a class="btn btn--solid" href="#membership" data-tier="supporter" data-amount="25">Become a founding supporter</a><a class="btn" href="#support">Rather give once?</a></div>
-        </div>
-        <div class="drive" aria-live="polite">
-          <p class="drive-num"><b class="founding-money">—</b><span> of $3,000 a month pledged</span></p>
-          <div class="drive-bar" aria-hidden="true"><i class="founding-fill"></i></div>
-          <p class="fine"><span class="founding-count">—</span> founding supporters so far. Goal: $3,000 a month by April 15, 2027.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-  <section class="field f-lav" id="supporters">
-    <div class="wrap stack">
-      <div class="patron-head">
-        <span class="label">Pay it forward</span>
-        <h2>Founding Community Supporters</h2>
-        <p class="lede">Founding Community Supporters give every month to get this warehouse off the ground, and pay it forward so that others can be artists here. Give what fits your life. Every amount counts toward the $3,000.</p>
-      </div>
-      <div class="stack" style="gap:14px">
-        <h3 style="font-size:clamp(1.8rem,2.8vw,2.3rem)">Choose your monthly gift</h3>
-        <div class="amounts"><a href="#membership" data-tier="supporter" data-amount="10">$10<small>a month</small></a><a href="#membership" data-tier="supporter" data-amount="25">$25<small>a month</small></a><a href="#membership" data-tier="supporter" data-amount="50">$50<small>a month</small></a><a href="#membership" data-tier="supporter" data-amount="100">$100<small>a month</small></a><a href="#membership" data-tier="supporter" data-amount="250">$250<small>a month</small></a><a href="#membership" data-tier="supporter" data-amount="">Your amount<small>from $5</small></a></div>
-      </div>
-      <div class="patron-grid">
-        <div><h3>What your support makes possible</h3><ul class="ticks"><li>Pay-what-you-can memberships, so money is never the reason someone can’t make art here</li><li>Studios working artists can afford, in a city that keeps pricing them out</li><li>A print shop and music room open to the whole community</li><li>A sound system of our own, a recording studio and a shared gear library</li><li>Workshops where teaching artists get paid and tickets stay cheap</li><li>Free use of the space for community groups, at least twice a month</li></ul></div>
-        <div><h3>Founding supporter perks</h3><ul class="ticks"><li>Your name on the founders wall at the warehouse</li><li>An invite to the founders party</li><li>Snail mail art from the crew every season: prints, zines, stickers</li><li>15% off events and workshops</li><li>Early invites and supporters-only events</li><li>A vote in each season’s programming survey</li><li>First in line when studios and memberships open up</li><li>At $100 a month or more: a thank-you print from our screen printing studio</li></ul></div>
-      </div>
-      <p class="fine" style="max-width:64ch">Want your gift to go through our fiscal sponsor, SOMArts? Say so in the form and we will follow up.</p>
-    </div>
-  </section>
   <section class="field f-sky" id="artist-membership">
     <div class="wrap stack">
       <div class="head"><h2>Artist membership</h2><span class="cap" style="font-size:1.3rem">Make work here · monthly</span></div>
@@ -1085,11 +1051,13 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
         <article class="pass"><div class="swatch pat-check"><span class="label">Night Owl</span></div><div class="pass-body"><p class="pass-price">$95 <small>a month</small></p><p class="pass-tag">Keys, late nights, storage</p><ul class="ticks"><li>Your own key and 24/7 access</li><li>A storage shelf</li><li>First pick on scheduling</li><li><span class="incl">Everything a Day Tripper gets</span></li><li>Limited spots. We meet in person before handing over keys.</li></ul><a class="btn btn--sm" href="#membership" data-tier="nightowl">Join as a Night Owl</a></div></article>
         <article class="pass"><div class="swatch pat-wave"><span class="label">Partner Org</span></div><div class="pass-body"><p class="pass-price">$150 <small>a month</small></p><p class="pass-tag">Bring your group</p><ul class="ticks"><li>4+ hours of room use for meetings each month</li><li>The community rate on venue rentals</li><li>Listed as a community partner</li></ul><a class="btn btn--sm" href="#membership" data-tier="partner">Join as a Partner Org</a></div></article>
       </div>
+      <p class="fine" style="max-width:62ch">Not here to make work? <a href="#support" data-tier="supporter">Become a Founding Community Supporter</a> and help us launch an art gym in SF.</p>
     </div>
   </section>
+  <div id="join-slot-membership">
   <section class="field f-lav" id="join-form-sec">
     <div class="wrap stack">
-      <div class="head"><h2>Join us</h2><span class="cap" style="font-size:1.3rem">Takes two minutes</span></div>
+      <div class="head"><h2 id="join-head">Join us</h2><span class="cap" style="font-size:1.3rem">Takes two minutes</span></div>
       <form class="form" id="join-form" novalidate>
         <div class="join-tabs" role="tablist" aria-label="How you want to join">
           <button type="button" role="tab" id="jt-supporter" data-tab="supporter" aria-controls="jp-supporter" aria-selected="true">Founding supporter</button>
@@ -1128,6 +1096,7 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
       </form>
     </div>
   </section>
+  </div>
 </section>
 
 <!-- ======================= SUPPORT ======================= -->
@@ -1136,12 +1105,48 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
   <div class="bars" aria-hidden="true"></div>
   <section class="field f-cream">
     <div class="wrap stack">
+      <p class="statement" style="max-width:18ch">Help us launch an art gym in SF.</p>
+      <div class="split" style="align-items:start">
+        <div class="prose">
+          <p class="lede">Year one in the warehouse. We’re asking our people to become Founding Community Supporters: give every month, whatever fits, until together we hit $3,000 a month by 415 Day, April 15, 2027.</p>
+          <p>That gets the print shop and music room open to all, a sound system of our own, and studios working artists can afford. Want to make work here too? See <a href="#membership" data-tier="daytripper">artist membership</a>.</p>
+          <div class="btn-row"><a class="btn btn--solid" href="#support" data-tier="supporter" data-amount="25">Become a founding supporter</a><a class="btn" href="#contact" data-topic="donate">Rather give once?</a></div>
+        </div>
+        <div class="drive" aria-live="polite">
+          <p class="drive-num"><b class="founding-money">—</b><span> of $3,000 a month pledged</span></p>
+          <div class="drive-bar" aria-hidden="true"><i class="founding-fill"></i></div>
+          <p class="fine"><span class="founding-count">—</span> founding supporters so far. Goal: $3,000 a month by April 15, 2027.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="field f-lav" id="supporters">
+    <div class="wrap stack">
+      <div class="patron-head">
+        <span class="label">Pay it forward</span>
+        <h2>Founding Community Supporters</h2>
+        <p class="lede">Founding Community Supporters give every month to get this warehouse off the ground, and pay it forward so that others can be artists here. Give what fits your life. Every amount counts toward the $3,000.</p>
+      </div>
+      <div class="stack" style="gap:14px">
+        <h3 style="font-size:clamp(1.8rem,2.8vw,2.3rem)">Choose your monthly gift</h3>
+        <div class="amounts"><a href="#support" data-tier="supporter" data-amount="10">$10<small>a month</small></a><a href="#support" data-tier="supporter" data-amount="25">$25<small>a month</small></a><a href="#support" data-tier="supporter" data-amount="50">$50<small>a month</small></a><a href="#support" data-tier="supporter" data-amount="100">$100<small>a month</small></a><a href="#support" data-tier="supporter" data-amount="250">$250<small>a month</small></a><a href="#support" data-tier="supporter" data-amount="">Your amount<small>from $5</small></a></div>
+      </div>
+      <div class="patron-grid">
+        <div><h3>What your support makes possible</h3><ul class="ticks"><li>Pay-what-you-can memberships, so money is never the reason someone can’t make art here</li><li>Studios working artists can afford, in a city that keeps pricing them out</li><li>A print shop and music room open to the whole community</li><li>A sound system of our own, a recording studio and a shared gear library</li><li>Workshops where teaching artists get paid and tickets stay cheap</li><li>Free use of the space for community groups, at least twice a month</li></ul></div>
+        <div><h3>Founding supporter perks</h3><ul class="ticks"><li>Your name on the founders wall at the warehouse</li><li>An invite to the founders party</li><li>Snail mail art from the crew every season: prints, zines, stickers</li><li>15% off events and workshops</li><li>Early invites and supporters-only events</li><li>A vote in each season’s programming survey</li><li>First in line when studios and memberships open up</li><li>At $100 a month or more: a thank-you print from our screen printing studio</li></ul></div>
+      </div>
+      <p class="fine" style="max-width:64ch">Want your gift to go through our fiscal sponsor, SOMArts? Say so in the form and we will follow up.</p>
+    </div>
+  </section>
+  <div id="join-slot-support"></div>
+  <section class="field f-cream">
+    <div class="wrap stack">
       <p class="statement" style="max-width:20ch">Artists across this city are being priced out. We’re building a place that stays.</p>
       <p class="lede">Here’s exactly where your support goes. We’re fiscally sponsored by <a href="https://somarts.org/" target="_blank" rel="noopener">SOMArts</a>.</p>
       <div class="head" style="margin-top:8px"><h2 style="font-size:clamp(2.2rem,4.4vw,3.4rem)">Back us without a membership</h2></div>
       <p class="lede" style="max-width:60ch">You don’t have to make art here to help this place happen. Give monthly, give once, give your time or give gear.</p>
       <div class="blocks ways">
-        <div class="block b-pink"><h3>Give monthly</h3><p>Become a founding supporter from $5 a month, no membership needed. You still get the perks: the founders wall, snail mail art, 15% off and a vote.</p><a class="btn btn--sm" href="#membership" data-tier="supporter" data-amount="25">Give monthly</a></div>
+        <div class="block b-pink"><h3>Give monthly</h3><p>Become a founding supporter from $5 a month, no membership needed. You still get the perks: the founders wall, snail mail art, 15% off and a vote.</p><a class="btn btn--sm" href="#support" data-tier="supporter" data-amount="25">Give monthly</a></div>
         <div class="block b-mustard"><h3>Give once</h3><p>Make a one-time gift toward rent, artist stipends and materials, through our fiscal sponsor SOMArts.</p><a class="btn btn--sm" href="#contact" data-topic="donate">Ask how to give</a></div>
         <div class="block b-lav"><h3>Give your time</h3><p>Welcome people at the door, help run an event, join a work day, or add what you can share to the timebank.</p><a class="btn btn--sm" href="#support" data-jump="timebank">Join the timebank</a></div>
         <div class="block b-sky"><h3>Give in kind</h3><p>We’re building a gear library. Screen printing supplies, sewing machines and notions, tools, music gear and art materials all get used.</p><a class="btn btn--sm" href="#contact" data-topic="inkind">Offer materials</a></div>
@@ -1318,7 +1323,23 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
       if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     window.scrollTo(0, 0);
+    placeJoin(name);
     loadIG(name);
+  }
+  // one join form: founding supporters sign up on Support, artists on Membership
+  function placeJoin(name){
+    var sec = document.getElementById('join-form-sec'), slot = document.getElementById('join-slot-' + name);
+    if (!sec || !slot) return;
+    if (sec.parentNode !== slot) { slot.appendChild(sec); var st = document.getElementById('join-status'); if (st) st.hidden = true; }
+    var sup = name === 'support';
+    sec.setAttribute('data-mode', name);
+    sec.classList.toggle('f-lav', !sup); sec.classList.toggle('f-sky', sup);
+    document.getElementById('join-head').textContent = sup ? 'Become a founding supporter' : 'Become a member';
+    setTimeout(function(){
+      var r = document.querySelector('input[name="tier"]:checked');
+      if (sup && (!r || r.value !== 'supporter')) pickTier('supporter');
+      if (!sup && (!r || r.value === 'supporter')) pickTier(lastArtist || 'daytripper');
+    }, 0);
   }
   window.addEventListener('hashchange', function(){ show((location.hash || '').slice(1) || 'home'); });
   document.addEventListener('click', function(e){
