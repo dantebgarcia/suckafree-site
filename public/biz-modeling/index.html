@@ -178,7 +178,9 @@ footer{color:var(--muted);font-size:14px}
 .cards .card{container-type:inline-size}
 @container (max-width:250px){.cards .card .cin .in{grid-template-columns:minmax(0,1fr);gap:4px}.cards .card .cin .in input{max-width:160px}}
 @container (max-width:200px){.cards .card .pr{font-size:36px}.cards .card .nm{font-size:22px}}
-.levers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;align-items:stretch}
+.levers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+@media(max-width:760px){.levers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.levers{grid-template-columns:minmax(0,1fr)}}
 .levers .panel{container-type:inline-size;align-content:start}
 .ins1{display:grid;gap:8px}
 @container (max-width:270px){.levers .panel .in{grid-template-columns:minmax(0,1fr);gap:4px}.levers .panel .in input{max-width:160px}}
@@ -249,7 +251,7 @@ footer{color:var(--muted);font-size:14px}
     <div class="sec-h"><h2 id="h-caps">What these hours can hold</h2><p class="note" id="caps-note"></p></div>
     <div class="panel fbudget"><div class="fbar" id="fbar"></div><div class="legend" id="fbar-legend"></div></div>
     <div class="capgrid" id="capgrid"></div>
-    <div class="levers"><div class="panel"><h3>What sets the caps</h3><div class="ins1" id="ins-caps"></div></div></div>
+    <div class="panel"><h3>What sets the caps</h3><div class="ins" id="ins-caps"></div></div>
     <p class="small">Every cap shares the same floor. Each one assumes the other groups stay where they are, so filling one lowers the others.</p>
   </section>
 
@@ -260,8 +262,9 @@ footer{color:var(--muted);font-size:14px}
   </section>
 
   <section aria-labelledby="h-adj">
-    <div class="sec-h"><h2 id="h-adj">The big levers</h2><p class="note">The main numbers behind classes, staff, drop-ins, partners and the community rate. Studio rent, rentals and building costs stay at the full model's numbers.</p></div>
+    <div class="sec-h"><h2 id="h-adj">The big levers</h2><p class="note">The main numbers behind studios, classes, staff, drop-ins, partners and the community rate. Rentals, events and building costs stay at the full model's numbers.</p></div>
     <div class="levers">
+      <div class="panel"><h3>Studios</h3><div class="ins1" id="ins-stu"></div><p class="small" id="stu-note"></p></div>
       <div class="panel"><h3>Classes</h3><div class="ins1" id="ins-cls"></div><p class="small" id="cls-note2"></p></div>
       <div class="panel"><h3>Wages and roles</h3><div class="ins1" id="ins-pay"></div><p class="small" id="pay-note2"></p></div>
       <div class="panel"><h3>Drop-ins</h3><div class="ins1" id="ins-drop"></div><p class="small">Day pass price and count are on the Day pass card.</p></div>
@@ -287,7 +290,7 @@ footer{color:var(--muted);font-size:14px}
     <div class="sec-h"><h2 id="h-fixed">Held steady</h2><p class="note" id="fixed-note"></p></div>
   </section>
 
-  <footer>Working model for the Sucka Free core team; not linked from the site menu. Planning model, not financial, tax or legal advice. A simpler view of the full Art Gym Membership model: studio rent, rentals, building costs and growth stay at its numbers. Work trade in exchange for a membership may count as paid work under California law; check with SOMArts.</footer>
+  <footer>Working model for the Sucka Free core team; not linked from the site menu. Planning model, not financial, tax or legal advice. A simpler view of the full Art Gym Membership model: rentals, events, building costs and growth stay at its numbers. Work trade in exchange for a membership may count as paid work under California law; check with SOMArts.</footer>
 </div></div>
 
 <script>
@@ -318,9 +321,9 @@ const IN=[
  ["mgr_hrs","Space and membership manager",20,1,"h/wk","estimate","Scheduling, sign-ups, rentals"],["mgr_wage","Manager wage",32,1,"$","estimate",""],
  ["clean_hrs","Cleaning",4,1,"h/wk","estimate",""],["clean_wage","Cleaning wage",25,0.5,"$","estimate",""],
  ["burden","Payroll taxes and workers' comp",16,1,"%","estimate","Of wages"],["pr_svc","Payroll service",80,10,"$","estimate","Per month"],
- ["st_sh_n","Shared studio spots",8,1,"","docs","Upstairs, shared"],["st_sh","Shared spot rent",175,25,"$","estimate","Replace with actual"],
- ["st_pr_n","Private studios",3,1,"","docs",""],["st_pr","Private studio rent",450,25,"$","estimate","Replace with actual"],
- ["mu_n","Music room shares",4,1,"","docs",""],["mu","Music room share",250,10,"$","docs",""],
+ ["st_sh_n","Shared studio renters",8,1,"","docs","Grant applications say 8 shared spots; confirm"],["st_sh","Rent per shared spot",175,5,"$","estimate","Replace with actual"],
+ ["st_pr_n","Private studio renters",3,1,"","docs","Grant applications say 3 private studios; confirm"],["st_pr","Rent per private studio",450,5,"$","estimate","Replace with actual"],
+ ["mu_n","Music room projects",4,1,"","docs","Three projects pay $1,000 total now"],["mu","Rent per music project",250,10,"$","docs",""],
  ["sup","Other monthly gifts and sponsors",0,100,"$","estimate","Offline gifts, sponsors"],
  ["ev_n","Ticketed events a month",3,1,"","estimate",""],["ev_net","Net to the house per event",350,25,"$","estimate","After artists and supplies"],
  ["rp_n","Private rentals a month",2,0.5,"","estimate",""],["rp_rate","Private rental rate",900,50,"$","research","Bayview venue from $300/hr"],
@@ -414,6 +417,7 @@ function inp(k){const m=META[k];const id="in-"+k;
   return `<div class="in"><label for="${id}">${esc(m.l)}${esc(unit)}<small><span class="tag ${m.src}">${SRC[m.src]}</span>${m.n?" · "+esc(m.n):""}</small></label><input type="number" id="${id}" data-key="${k}" step="${m.st}" min="0" value="${S[k]}" inputmode="decimal"></div>`;}
 function fill(id,keys){$(id).innerHTML=keys.map(inp).join("");}
 function buildInputs(){
+  fill("ins-stu",["st_sh_n","st_sh","st_pr_n","st_pr","mu_n","mu"]);
   fill("ins-cls",["cl_mem","cl_pay","cl_cap"]);
   fill("ins-pay",["floor_wage","mgr_hrs","mgr_wage"]);
   fill("ins-drop",["cl_drop","cl_drop_n"]);
@@ -649,12 +653,13 @@ function renderCaps(m){
     `<div class="cap"><span class="k">Days free for events</span><span class="v">${ev}<small> a week</small></span><div class="ctrack"><span style="width:${ev/7*100}%;background:var(--c-rent)"></span></div><span class="pill ${ev>0?"good":"warn"}">${ev>0?esc(c.evDays.join(", ")):"None free"}</span><span class="why">Days without open studio. Events on open-studio days take the floor from members, so book them on these days or after close.</span></div>`;
 }
 function renderSimple(m){
+  $("stu-note").textContent=`${S.st_sh_n} shared and ${S.st_pr_n} private renters plus ${S.mu_n} music projects bring in ${money(m.studios)} a month, ${pct(m.studios/Math.max(1,m.fixed))} of the building costs.`;
   const b=1+S.burden/100,plan=PLAN==="custom"?"custom":PLANS[PLAN].name;
   $("pay-note2").textContent=`Payroll is ${money(m.payroll)} a month: a floor lead for ${n1(m.floorH-m.wtH)} hours a week (${plan} hours, after work trade), the manager, and ${S.clean_hrs} hours of cleaning, plus ${S.burden}% payroll taxes.`;
   $("cls-note2").textContent=`About ${n1(m.clsW)} classes a week. Instructors and materials cost ${money(m.instr+m.mats)} a month; class sales bring in ${money(m.clsRev)}.`;
   $("po-note").textContent=`${S.po_n} partner org${S.po_n===1?"":"s"} bring in ${money(m.dues.po)} a month.`;
   $("comm-note").textContent=`The discount costs ${money(m.commCost)} a month. Starter gifts bring in ${money(m.dues.r)}.`;
-  $("fixed-note").textContent=`Studios and the music room ${money(m.studios)} a month, rentals and events ${money(m.rentals+m.events)}, building costs ${money(m.fixed)} including the back-tax and HOA repayment, insurance, software and repairs ${money(S.ins+S.soft+S.reserve)}. The full model has inputs for these.`;
+  $("fixed-note").textContent=`Rentals and events ${money(m.rentals+m.events)}, building costs ${money(m.fixed)} including the back-tax and HOA repayment, insurance, software and repairs ${money(S.ins+S.soft+S.reserve)}. The full model has inputs for these.`;
 }
 function render(){const m=model(S,SCHED),sv=solve(S,SCHED);
   renderSimple(m);renderCaps(m);renderFigs(m,sv);renderBoard(m);renderPlans();renderCards();renderPay(m);renderClasses(m);renderMonth(m,sv);renderRamp();syncInputs();}
