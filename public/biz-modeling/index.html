@@ -193,6 +193,9 @@ footer{color:var(--muted);font-size:14px}
 .ctrack{position:relative;height:10px;border-radius:5px;background:var(--panel);overflow:hidden}
 .ctrack span{position:absolute;inset:0 auto 0 0;border-radius:5px}
 .cap .pill{width:auto;align-self:flex-start;white-space:normal;line-height:1.3;padding:4px 10px}
+.cbtns{display:flex;flex-wrap:wrap;gap:6px}
+.cbtns button{min-height:38px;min-width:42px;padding:4px 10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:8px;font:700 15px var(--f);cursor:pointer}
+.cbtns button:hover{background:var(--ink);color:var(--bg)}
 .fbudget{display:grid;gap:8px}
 .fbar{position:relative;display:flex;height:30px;border-radius:6px;background:var(--panel);gap:2px}
 .fbar span{display:block;height:100%}
@@ -633,15 +636,15 @@ function renderCaps(m){
   $("fbar").innerHTML=seg.map(([k,l,col])=>c.use[k]>0?`<span title="${l}: ${n1(c.use[k])} h/wk" style="width:${c.use[k]/mx*100}%;background:${col}"></span>`:"").join("")+`<i style="left:${c.budget/mx*100}%" title="Comfortable limit"></i>`;
   $("fbar-legend").innerHTML=seg.map(([k,l,col])=>`<span><i style="background:${col}"></i>${l} <b>${Math.round(c.use[k])} h</b></span>`).join("")+`<span><i style="background:var(--ink);width:3px"></i>Comfortable limit <b>${Math.round(c.budget)} h</b></span>`;
   $("caps-note").innerHTML=`${n1(m.oh)} staffed hours a week × ${S.conc} people at once is ${Math.round(m.supply)} floor hours. Keeping it comfortable (75% full) leaves <b>${Math.round(c.budget)}</b>. Members and day passes use ${Math.round(c.used)}, so there's ${c.left>=0?`room for about <b>${Math.round(c.left)}</b> more floor hours a week`:`<b>${Math.round(-c.left)} hours too many</b>; add hours or cap sign-ups`}.`;
-  const tile=(k,have,max,why,col)=>{const over=have>max,full=!over&&have>=max,w=max>0?Math.min(100,have/max*100):(have>0?100:0);
+  const tile=(k,have,max,why,col,key,step)=>{const over=have>max,full=!over&&have>=max,w=max>0?Math.min(100,have/max*100):(have>0?100:0);
     const st=over?`<span class="pill crit">Over by ${Math.ceil(have-max)}</span>`:full?`<span class="pill warn">At the cap</span>`:`<span class="pill good">Room for ${Math.floor(max-have)} more</span>`;
-    return `<div class="cap"><span class="k">${k}</span><span class="v">${Math.round(have)}<small> of ${max}</small></span><div class="ctrack"><span style="width:${w}%;background:${over?"var(--crit)":col}"></span></div>${st}<span class="why">${why}</span></div>`;};
+    return `<div class="cap"><span class="k">${k}</span><span class="v">${Math.round(have)}<small> of ${max}</small></span><div class="ctrack"><span style="width:${w}%;background:${over?"var(--crit)":col}"></span></div>${st}${key?`<div class="cbtns"><button type="button" data-bump="${key}" data-d="-${step}" aria-label="${step} fewer ${k}">−</button><button type="button" data-bump="${key}" data-d="${step}" aria-label="${step} more ${k}">+</button>${max>0&&Math.round(have)!==max?`<button type="button" data-bump="${key}" data-to="${max}">Fill to ${max}</button>`:""}</div>`:""}<span class="why">${why}</span></div>`;};
   const ev=c.evDays.length;
   $("capgrid").innerHTML=
-    tile("Open Studio members",S.dt_n,c.os,`Set by staffed hours and floor space: each visits about ${S.v_dt} times a week for ${S.vh} hours.`,"var(--sky)")+
-    tile("Keyholders",S.no_n,c.kh,`Storage fits ${S.key_store}; the floor allows ${c.khFloor}. About 40% of their visits are after hours.`,"var(--owl)")+
-    tile("Work-traders",S.wt_n,c.wt,`${S.wt_hrs}-hour front desk shifts covering up to ${S.wt_max}% of ${n1(m.floorH)} floor hours fit ${c.wtHours} people.`,"var(--good)")+
-    tile("Day passes a month",S.dp_n,c.dp,`Floor room left after members, at one ${S.vh}-hour visit per pass.`,"var(--rent)")+
+    tile("Open Studio members",S.dt_n,c.os,`Set by staffed hours and floor space: each visits about ${S.v_dt} times a week for ${S.vh} hours.`,"var(--sky)","dt_n",1)+
+    tile("Keyholders",S.no_n,c.kh,`Storage fits ${S.key_store}; the floor allows ${c.khFloor}. About 40% of their visits are after hours.`,"var(--owl)","no_n",1)+
+    tile("Work-traders",S.wt_n,c.wt,`${S.wt_hrs}-hour front desk shifts covering up to ${S.wt_max}% of ${n1(m.floorH)} floor hours fit ${c.wtHours} people.`,"var(--good)","wt_n",1)+
+    tile("Day passes a month",S.dp_n,c.dp,`Floor room left after members, at one ${S.vh}-hour visit per pass.`,"var(--rent)","dp_n",5)+
     tile("Classes a week",Math.round(m.clsW),c.slots,`${S.cl_len}-hour classes that fit inside open-studio hours, in the print or textile room.`,"var(--mag)")+
     `<div class="cap"><span class="k">Days free for events</span><span class="v">${ev}<small> a week</small></span><div class="ctrack"><span style="width:${ev/7*100}%;background:var(--c-rent)"></span></div><span class="pill ${ev>0?"good":"warn"}">${ev>0?esc(c.evDays.join(", ")):"None free"}</span><span class="why">Days without open studio. Events on open-studio days take the floor from members, so book them on these days or after close.</span></div>`;
 }
@@ -659,6 +662,7 @@ function render(){const m=model(S,SCHED),sv=solve(S,SCHED);
 document.addEventListener("focusout",e=>{if(e.target.closest&&e.target.closest("#cards"))setTimeout(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest("#cards")))renderCards();},0);});
 $("plans").addEventListener("click",e=>{const b=e.target.closest("button[data-plan]");if(!b)return;applyPlan(b.dataset.plan);buildDays();render();});
 $("reset").addEventListener("click",()=>{resetAll();buildInputs();buildDays();render();});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-bump]");if(!b)return;const k=b.dataset.bump;S[k]=b.dataset.to!=null?Number(b.dataset.to):Math.max(0,(Number(S[k])||0)+Number(b.dataset.d));render();});
 new ResizeObserver(()=>renderBoard(model(S,SCHED))).observe($("board"));
 buildInputs();buildDays();render();
 window.__gym={model,solve,ramp,PLANS,get S(){return S},get SCHED(){return SCHED}};
