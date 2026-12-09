@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Art gym model · Sucka Free Collective</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<!-- Unlisted page at suckafree.org/biz-modeling: the Art Gym Quick Model for the core team.
+     Not in the nav, and tells search engines not to index it. The top bar matches /brand. -->
+<style>
+/* Site top bar, copied from /brand with plain colors so it doesn't clash with the model's own tokens */
+.sitebar{background:#fffaf0;color:#0b0b0b}
+.sitebar::after{content:"";display:block;height:12px;background:repeating-linear-gradient(90deg,#0b0b0b 0 24px,#fffaf0 24px 48px);border-bottom:2px solid #0b0b0b}
+.sitebar-in{display:flex;align-items:center;gap:clamp(14px,2.4vw,32px);height:84px;padding:0 clamp(18px,4vw,56px);max-width:1440px;margin:0 auto}
+.tiles{display:flex;text-decoration:none;line-height:1;--t:clamp(28px,2.5vw,38px);flex:none}
+.tiles span{width:var(--t);height:var(--t);display:grid;place-items:center;font-family:"Archivo","Arial Narrow",Arial,sans-serif;font-stretch:62%;font-weight:900;font-size:calc(var(--t) * .86);background:#0b0b0b;color:#fffaf0}
+.tiles span:nth-child(even){background:#fffaf0;color:#0b0b0b}
+.tiles .star::before{content:"";width:62%;height:62%;background:currentColor;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.sitebar .back{margin-left:auto;display:inline-flex;align-items:center;font-family:"Archivo","Arial Narrow",Arial,sans-serif;font-stretch:70%;font-weight:700;text-transform:uppercase;font-size:1.1rem;line-height:1;padding:10px 16px 9px;border:2px solid #0b0b0b;color:#0b0b0b;text-decoration:none}
+.sitebar .back:hover{background:#0b0b0b;color:#fffaf0}
+@media (max-width:640px){.sitebar-in{height:68px}.tiles{--t:28px}.sitebar .back .long{display:none}}
+@media (max-width:340px){.tiles{--t:22px}}
+</style>
+<style>
+/* Art Gym Quick Model (light only here, to match the site) */
+/* VOICE work: a pricing tool the crew uses to decide prices, hours and staff
+   IDEA the front-desk schedule board of a neighborhood gym, with punch-card memberships
+   PICTURE the week board: staffed hours, classes, Night Owl key hours and rental days, redrawn as hours and staff change
+   COLOUR white ground, near-black ink, magenta lead (memberships, classes), sky blue (open studio), purple (key hours), orange (rentals)
+   TYPE Archivo expanded 800 for display + Archivo for text
+   LAYOUT laptop: title + live figures, board full width, plans table, tiers, payroll, month, ramp; phone: same order, one column */
+:root{color-scheme:light;
+--bg:light-dark(#fffaf0,#121014);--ink:light-dark(#151318,#f2eff4);--ink2:light-dark(#47424c,#cbc5cf);--muted:light-dark(#6b6570,#a39ca8);
+--line:light-dark(#e4e0e8,#2e2a33);--panel:light-dark(#f6f4f8,#1b181f);--panel2:light-dark(#ece8f0,#25212b);
+--mag:light-dark(#c8186d,#ff5aa5);--mag-t:light-dark(#fbe2ee,#41182d);
+--sky:light-dark(#1f7fd1,#5cb3f5);--sky-t:light-dark(#d9e9fa,#17324d);
+--owl:light-dark(#5a3fb6,#a897f2);--owl-t:light-dark(#ebe6fb,#272142);
+--rent:light-dark(#c9500f,#ff8a4c);--rent-t:light-dark(#fde6d8,#3d2414);
+--good:light-dark(#0b7d2b,#46c46a);--warn:light-dark(#9a6200,#f0b13a);--crit:light-dark(#c0262d,#ff7a7f);
+--c-stu:light-dark(#1baf7a,#199e70);--c-rent:light-dark(#eb6834,#d95926);--c-cls:light-dark(#2a78d6,#3987e5);--c-sup:light-dark(#eda100,#c98500);
+--k-bld:light-dark(#9b94a1,#6f6875);--k-pay:light-dark(#151318,#f2eff4);--k-ins:light-dark(#c9c3ce,#544d5a);--k-oth:light-dark(#e2dde6,#3a353f);
+--f-d:"Archivo","Arial Narrow",system-ui,sans-serif;--f:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:18px}
+h1,h2,h3{font-family:var(--f-d);margin:0;text-wrap:balance;line-height:1.05;letter-spacing:-.02em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:850;font-stretch:118%}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;font-stretch:112%}
+h3{font-size:19px;font-weight:750;font-stretch:108%}
+p{margin:0}
+.lede{color:var(--ink2);max-width:68ch;font-size:17px}
+.note{color:var(--ink2);font-size:15px;max-width:70ch}
+.small{font-size:13px;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+a{color:var(--mag)}
+.top{display:grid;gap:14px}
+.toprow{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--ink);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--ink);font:650 14px var(--f);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.ghost{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px var(--f);padding:8px 14px;border-radius:8px;cursor:pointer;min-height:40px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.figs{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--ink);color:var(--bg);border-radius:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:1px;overflow:hidden}
+.fig1{padding:10px 16px;background:var(--ink);display:grid;gap:2px}
+.fig1 .k{font-size:13px;opacity:.75}
+.fig1 .v{font:800 28px/1.05 var(--f-d);font-stretch:112%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig1 .s{font-size:13px;opacity:.8}
+.pill{display:inline-flex;align-items:center;gap:6px;font:650 13px var(--f);padding:2px 10px;border-radius:999px;width:max-content;white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.good{color:var(--good);background:color-mix(in srgb,var(--good) 15%,transparent)}
+.pill.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 17%,transparent)}
+.pill.crit{color:var(--crit);background:color-mix(in srgb,var(--crit) 15%,transparent)}
+.figs .pill.good{color:light-dark(#7ee39a,#0b6b25);background:color-mix(in srgb,currentColor 18%,transparent)}
+.figs .pill.warn{color:light-dark(#ffd27a,#7a4d00);background:color-mix(in srgb,currentColor 18%,transparent)}
+.figs .pill.crit{color:light-dark(#ffa0a4,#9c1c22);background:color-mix(in srgb,currentColor 18%,transparent)}
+section{display:grid;gap:14px}
+.sec-h{display:grid;gap:6px}
+.panel{background:var(--panel);border-radius:12px;padding:16px;display:grid;gap:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
+
+/* Week board */
+.board{display:grid;gap:6px}
+.axis,.brow{display:grid;grid-template-columns:clamp(64px,12vw,120px) minmax(0,1fr);gap:10px;align-items:center}
+.axis .tr{position:relative;height:20px}
+.axis .tr span{position:absolute;transform:translateX(-50%);font-size:13px;color:var(--muted);white-space:nowrap}
+.bday{display:grid;line-height:1.15}
+.bday b{font:800 17px var(--f-d);font-stretch:110%}
+.bday small{font-size:13px;color:var(--muted)}
+.track{position:relative;height:52px;border-radius:8px;background:var(--panel);overflow:hidden}
+.track .grid{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.blk{position:absolute;top:4px;bottom:4px;border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:13px;font-weight:650;overflow:hidden;white-space:nowrap}
+.blk.open,.blk.rent{align-items:flex-start;padding-top:5px}
+.blk.open{background:var(--sky-t);color:var(--ink);border:1.5px solid var(--sky)}
+.blk.rent{background:var(--rent-t);color:var(--ink);border:1.5px solid var(--rent)}
+.blk.key{top:14px;bottom:14px;background:repeating-linear-gradient(135deg,var(--owl-t) 0 6px,transparent 6px 11px);border:1px dashed var(--owl);color:var(--owl);font-weight:600}
+.blk.cls{top:26px;bottom:6px;background:var(--mag);color:#fff;border-radius:5px;padding:0 6px;font-size:12.5px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink2)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.legend b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px 14px}
+.dayc{display:grid;grid-template-columns:40px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}
+.dayc b{font-weight:700}
+select,input[type=number]{font:16px var(--f);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;width:100%;min-height:40px}
+input[type=number]{font-variant-numeric:tabular-nums;text-align:right}
+
+/* Inputs */
+.ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px 18px}
+.in{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px;align-items:center}
+.in label{font-size:14px;font-weight:600;line-height:1.25}
+.in label small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.tag{font-size:12.5px;font-weight:650;white-space:nowrap}
+.tag.docs{color:var(--sky)}.tag.research{color:var(--good)}.tag.estimate{color:var(--warn)}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:650;min-height:32px}
+.check{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--mag)}
+
+/* Punch cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
+.card{border:1.5px solid var(--ink);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg);min-width:0}
+.card>*{min-width:0;max-width:100%}
+.card .pill{width:auto;align-self:flex-start;white-space:normal;line-height:1.3;padding:4px 10px}
+.card .pill::before{flex:none}
+.cin{display:grid;gap:6px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.card{container-type:inline-size}
+
+.card.prem{border-color:var(--mag);box-shadow:inset 0 6px 0 var(--mag)}
+.card .nm{font:850 26px/1 var(--f-d);font-stretch:118%;text-transform:uppercase}
+.card .sub{font-size:14px;color:var(--muted)}
+.card .pr{font:850 44px/1 var(--f-d);font-stretch:112%;font-variant-numeric:tabular-nums}
+.card .pr small{font:500 15px var(--f);color:var(--muted)}
+.holes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:26px}
+.hole{width:22px;height:22px;border-radius:50%;border:2px solid var(--mag)}
+.hole.on{background:var(--mag)}
+.holes span{font-size:14px;color:var(--ink2);margin-left:4px}
+.card ul{margin:0;padding-left:18px;font-size:14.5px;color:var(--ink2);display:grid;gap:3px}
+.split{display:flex;height:14px;border-radius:4px;overflow:hidden;gap:2px;background:var(--panel)}
+.split span{display:block;height:100%}
+.card .in{grid-template-columns:minmax(0,1fr) 88px;gap:8px}
+.card .in input{min-width:0}
+
+/* Tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:750;border-top:2px solid var(--ink)}
+tr.cur td{background:var(--mag-t)}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px;vertical-align:-1px}
+
+/* Money bars */
+.mrow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center}
+.mrow b{font-size:15px}
+.mbar{position:relative;display:flex;height:34px;border-radius:6px;overflow:hidden;gap:2px;background:var(--panel)}
+.mbar span{display:block;height:100%}
+.fig{position:relative;height:270px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:13px var(--f);fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fig .lab{fill:var(--ink);font-weight:650}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 10px;border-radius:8px;z-index:3;display:grid;gap:2px;min-width:160px;font-variant-numeric:tabular-nums}
+.big{font:850 clamp(30px,4vw,42px)/1 var(--f-d);font-stretch:112%;font-variant-numeric:tabular-nums}
+.stat{display:grid;gap:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px}
+ol.q{margin:0;padding-left:22px;display:grid;gap:6px;color:var(--ink2);max-width:80ch}
+ul.src{margin:0;padding-left:20px;font-size:14.5px;color:var(--ink2);display:grid;gap:4px}
+footer{color:var(--muted);font-size:14px}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:6px 5px}.fig1 .v{font-size:24px}.track{height:56px}.blk{font-size:12px;padding:0 5px}}
+@media(prefers-reduced-motion:no-preference){.mbar span,.split span{transition:width .25s ease}}
+.cards .card{container-type:inline-size}
+@container (max-width:250px){.cards .card .cin .in{grid-template-columns:minmax(0,1fr);gap:4px}.cards .card .cin .in input{max-width:160px}}
+@container (max-width:200px){.cards .card .pr{font-size:36px}.cards .card .nm{font-size:22px}}
+.levers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;align-items:stretch}
+.levers .panel{container-type:inline-size;align-content:start}
+.ins1{display:grid;gap:8px}
+@container (max-width:270px){.levers .panel .in{grid-template-columns:minmax(0,1fr);gap:4px}.levers .panel .in input{max-width:160px}}
+</style>
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="tiles" href="/" aria-label="Sucka Free Collective, home"><span>S</span><span>U</span><span>C</span><span>K</span><span>A</span><span class="star"></span><span>F</span><span>R</span><span>E</span><span>E</span></a>
+    <a class="back" href="/">Back<span class="long">&nbsp;to the site</span></a>
+  </div>
+</header>
+
+<div class="band"><div class="wrap">
+  <header class="top">
+    <div class="toprow">
+      <h1>Art Gym Quick Model</h1>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <span class="small">Staffed hours</span><div class="seg" role="group" aria-label="Staffing plan" id="plans">
+          <button type="button" data-plan="lean" aria-pressed="false">Lean</button>
+          <button type="button" data-plan="core" aria-pressed="true">Core</button>
+          <button type="button" data-plan="full" aria-pressed="false">Full</button>
+        </div>
+        <button type="button" class="ghost" id="reset">Reset all</button>
+      </div>
+    </div>
+    <p class="lede" id="finding">Loading the model…</p>
+  </header>
+
+  <div class="figs" aria-label="This month at a glance">
+    <div class="fig1"><span class="k">Net per month</span><span class="v" id="f-net">–</span><span id="f-net-s"></span></div>
+    <div class="fig1"><span class="k">Payroll per month</span><span class="v" id="f-pay">–</span><span class="s" id="f-pay-s"></span></div>
+    <div class="fig1"><span class="k">Members to break even</span><span class="v" id="f-need">–</span><span class="s" id="f-need-s"></span></div>
+    <div class="fig1"><span class="k">Open-floor load</span><span class="v" id="f-load">–</span><span id="f-load-s"></span></div>
+  </div>
+
+  <section aria-labelledby="h-tiers">
+    <div class="sec-h"><h2 id="h-tiers">Memberships</h2><p class="note">Change each tier's price, how many people join and how many classes it includes. The bar shows where a full-price membership goes.</p></div>
+    <div class="cards" id="cards"></div>
+    <div class="legend"><span><i style="background:var(--mag)"></i>Classes included</span><span><i style="background:var(--k-ins)"></i>Supplies and card fees</span><span><i style="background:var(--good)"></i>Left for staff and the building</span></div>
+  </section>
+
+  <section aria-labelledby="h-adj">
+    <div class="sec-h"><h2 id="h-adj">The big levers</h2><p class="note">The main numbers behind classes, staff, drop-ins, partners and the community rate. Everything else stays at the full model's numbers.</p></div>
+    <div class="levers">
+      <div class="panel"><h3>Classes</h3><div class="ins1" id="ins-cls"></div><p class="small" id="cls-note2"></p></div>
+      <div class="panel"><h3>Wages and roles</h3><div class="ins1" id="ins-pay"></div><p class="small" id="pay-note2"></p></div>
+      <div class="panel"><h3>Drop-ins</h3><div class="ins1" id="ins-drop"></div><p class="small">Day pass price and count are on the Day pass card.</p></div>
+      <div class="panel"><h3>Partner orgs</h3><div class="ins1" id="ins-po"></div><p class="small" id="po-note"></p></div>
+      <div class="panel"><h3>Community rate</h3><div class="ins1" id="ins-comm"></div><p class="small" id="comm-note"></p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-month">
+    <div class="sec-h"><h2 id="h-month">The month</h2><p class="note" id="month-note"></p></div>
+    <div class="panel" style="gap:10px">
+      <div class="mrow"><b>Income</b><div class="mbar" id="bar-inc"></div><b class="num" id="bar-inc-v"></b></div>
+      <div class="mrow"><b>Costs</b><div class="mbar" id="bar-cost"></div><b class="num" id="bar-cost-v"></b></div>
+      <div class="legend" id="month-legend"></div>
+    </div>
+    <div class="cols">
+      <div class="scroll"><table id="t-inc"></table></div>
+      <div class="scroll"><table id="t-cost"></table></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-fixed">
+    <div class="sec-h"><h2 id="h-fixed">Held steady</h2><p class="note" id="fixed-note"></p></div>
+  </section>
+
+  <footer>Working model for the Sucka Free core team; not linked from the site menu. Planning model, not financial, tax or legal advice. A simpler view of the full Art Gym Membership model: the weekly schedule, studio rent, rentals, building costs and growth stay at its numbers. Work trade in exchange for a membership may count as paid work under California law; check with SOMArts.</footer>
+</div></div>
+
+<script>
+{
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const W=4.33;
+const PLANS={
+ lean:{name:"Lean",sched:{Mon:["rent",10,18],Tue:["closed",16,22],Wed:["open",17,21],Thu:["open",17,21],Fri:["open",17,21],Sat:["open",12,18],Sun:["closed",12,18]},second_hrs:0,mgr_hrs:10,clean_hrs:3},
+ core:{name:"Core",sched:{Mon:["rent",10,18],Tue:["closed",16,22],Wed:["open",16,22],Thu:["open",16,22],Fri:["open",16,22],Sat:["open",11,19],Sun:["open",11,19]},second_hrs:0,mgr_hrs:20,clean_hrs:4},
+ full:{name:"Full",sched:{Mon:["rent",10,18],Tue:["open",15,22],Wed:["open",15,22],Thu:["open",15,22],Fri:["open",15,22],Sat:["open",10,20],Sun:["open",10,20]},second_hrs:10,mgr_hrs:30,clean_hrs:6}
+};
+// key, label, default, step, unit, source, note
+const IN=[
+ ["r_price","Average starter gift",25,1,"$","estimate","Any amount from $5"],["r_n","Starters",60,1,"","estimate","Giving monthly, not buying a membership"],["r_cr","Classes included",0,1,"","estimate",""],
+ ["dt_price","Open Studio price",75,5,"$","docs","Crew meeting: $75–100"],["dt_n","Open Studio members",45,1,"","estimate",""],["dt_cr","Classes included",1,1,"","estimate",""],
+ ["no_price","Keyholder price",200,5,"$","docs","Dec 8 audit: about $200 for keys"],["no_n","Keyholders",15,1,"","estimate",""],["no_cr","Classes included",4,1,"","estimate",""],["no_cap","Keyholder spots",0,1,"","estimate","0 = not set yet"],
+ ["wt_n","Work-traders",4,1,"","estimate","Free membership for front desk shifts"],["wt_hrs","Front desk hours each a week",4,1,"h","estimate",""],["wt_max","Share of open hours work trade can cover",50,5,"%","estimate","A paid lead still opens and closes"],
+ ["po_price","Partner Org price",200,10,"$","estimate",""],["po_n","Partner orgs",2,1,"","estimate",""],
+ ["comm_share","Spots on the community rate",25,5,"%","estimate","Open Studio and Keyholder"],["comm_disc","Community rate discount",40,5,"%","estimate",""],
+ ["dp_price","Day pass price",25,1,"$","research","Mission Cliffs: $30–35"],["dp_n","Day passes sold a month",40,5,"","estimate","One person, one staffed day"],
+ ["cl_drop","Class, non-member",45,5,"$","research","SF pottery: $89–175 a class"],["cl_drop_n","Non-member class seats a month",25,5,"","estimate",""],
+ ["cl_mem","Class, member rate",30,5,"$","estimate","For classes beyond those included"],["cl_extra","Extra classes per member a month",0.2,0.05,"","estimate",""],
+ ["cl_use","Included classes members use",70,5,"%","estimate","Unused credits expire"],
+ ["cl_cap","Seats per class",10,1,"","estimate",""],["cl_fill","Target seats filled",75,5,"%","estimate",""],
+ ["cl_pay","Instructor pay per class",125,5,"$","estimate","2.5 hours with prep"],["cl_len","Class length",2.5,0.5,"h","estimate",""],["cl_mat","Materials per seat",8,1,"$","estimate",""],
+ ["floor_wage","Floor lead wage",25,0.5,"$","docs","Deck: $25 an hour"],["setup","Open and close-out per day",0.5,0.25,"h","estimate",""],
+ ["second_hrs","Second person on the floor",0,1,"h/wk","estimate","Busy nights"],
+ ["mgr_hrs","Space and membership manager",20,1,"h/wk","estimate","Scheduling, sign-ups, rentals"],["mgr_wage","Manager wage",32,1,"$","estimate",""],
+ ["clean_hrs","Cleaning",4,1,"h/wk","estimate",""],["clean_wage","Cleaning wage",25,0.5,"$","estimate",""],
+ ["burden","Payroll taxes and workers' comp",16,1,"%","estimate","Of wages"],["pr_svc","Payroll service",80,10,"$","estimate","Per month"],
+ ["st_sh_n","Shared studio spots",8,1,"","docs","Upstairs, shared"],["st_sh","Shared spot rent",175,25,"$","estimate","Replace with actual"],
+ ["st_pr_n","Private studios",3,1,"","docs",""],["st_pr","Private studio rent",450,25,"$","estimate","Replace with actual"],
+ ["mu_n","Music room shares",4,1,"","docs",""],["mu","Music room share",250,10,"$","docs",""],
+ ["sup","Other monthly gifts and sponsors",0,100,"$","estimate","Offline gifts, sponsors"],
+ ["ev_n","Ticketed events a month",3,1,"","estimate",""],["ev_net","Net to the house per event",350,25,"$","estimate","After artists and supplies"],
+ ["rp_n","Private rentals a month",2,0.5,"","estimate",""],["rp_rate","Private rental rate",900,50,"$","research","Bayview venue from $300/hr"],
+ ["rc_n","Community rentals a month",2,1,"","estimate",""],["rc_h","Hours per community rental",4,1,"h","estimate",""],["rc_rate","Community hourly rate",75,5,"$","estimate",""],
+ ["rr_n","Retreats a month",0.5,0.25,"","estimate",""],["rr_rate","Retreat day rate",1500,100,"$","estimate",""],
+ ["fx","Building costs",3630,10,"$","docs","Deck: taxes, HOA, utilities, insurance, reserve"],["fx_back","Back-tax and HOA repayment",1750,10,"$","docs","Deck: $5,380 total"],
+ ["cons","Supplies per floor member",8,1,"$","estimate","Ink, thread, cleaning"],["reserve","Equipment repair reserve",250,25,"$","estimate",""],
+ ["ins","Added insurance",200,10,"$","estimate","Get a quote"],["soft","Membership and class booking software",120,10,"$","estimate",""],
+ ["proc","Card processing",3,0.1,"%","research",""],["fs","Fiscal sponsor fee",0,1,"%","estimate","Ask SOMArts"],
+ ["conc","People the open floor holds at once",16,1,"","estimate",""],["v_dt","Open Studio visits a week",1.5,0.25,"","estimate",""],["v_no","Keyholder visits a week",2,0.25,"","estimate","40% after hours"],["vh","Hours per visit",3,0.5,"h","estimate",""],
+ ["g_r0","Starters at launch",20,1,"","estimate",""],["g_dt0","Open Studio members at launch",10,1,"","estimate",""],["g_no0","Keyholders at launch",3,1,"","estimate",""],
+ ["g_r","New starters a month",4,0.5,"","estimate",""],["g_dt","New Open Studio members a month",3,0.5,"","estimate",""],["g_no","New Keyholders a month",1,0.5,"","estimate",""],
+ ["g_ch","Members who leave each month",4,0.5,"%","estimate",""],["g_boost","Sign-up boost in March and May 2027",2,0.5,"×","estimate","Murals open Mar 10; May Day"]
+];
+const META={},DEF={};
+IN.forEach(([k,l,d,st,u,src,n])=>{META[k]={l,st,u,src,n};DEF[k]=d;});
+DEF.repay=true;DEF.g_staff=2;
+let S={},SCHED={},PLAN="core";
+const MONTHS=Array.from({length:24},(_,i)=>["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][i%12]+" "+(i<12?"27":"28"));
+
+function applyPlan(p){PLAN=p;const P=PLANS[p];SCHED=JSON.parse(JSON.stringify(P.sched));S.second_hrs=P.second_hrs;S.mgr_hrs=P.mgr_hrs;S.clean_hrs=P.clean_hrs;}
+function resetAll(){S=Object.assign({},DEF);applyPlan("core");}
+resetAll();
+
+// ---------- Model ----------
+function openHours(sc){let h=0,d=0;DAYS.forEach(k=>{const x=sc[k];if(x[0]==="open"){h+=Math.max(0,x[2]-x[1]);d++;}});return {h,d};}
+function model(s,sc,o){
+  o=o||{};const f=o.f==null?1:o.f,k=o.k==null?1:o.k,paid=o.payroll!==false;
+  const {h:oh,d:od}=openHours(sc);
+  const R=s.r_n*f,DT=s.dt_n*f,NO=s.no_n*f,PO=s.po_n;
+  const comm=1-(s.comm_share/100)*(s.comm_disc/100);
+  const dues={r:R*s.r_price*k,dt:DT*s.dt_price*k*comm,no:NO*s.no_price*k*comm,po:PO*s.po_price*k};
+  const duesT=dues.r+dues.dt+dues.no+dues.po;
+  const commCost=(DT*s.dt_price+NO*s.no_price)*k*(1-comm);
+  const issued=R*s.r_cr+DT*s.dt_cr+NO*s.no_cr,used=issued*s.cl_use/100;
+  const extra=(R+DT+NO)*s.cl_extra,drop=s.cl_drop_n,seats=used+extra+drop;
+  const per=s.cl_cap*s.cl_fill/100;
+  const clsM=per>0?seats/per:0,clsW=clsM/W;
+  const seatCost=(per>0?s.cl_pay/per:0)+s.cl_mat;
+  const instr=clsM*s.cl_pay,mats=seats*s.cl_mat;
+  const clsRev=extra*s.cl_mem+drop*s.cl_drop,dpRev=s.dp_n*s.dp_price;
+  const studios=s.st_sh_n*s.st_sh+s.st_pr_n*s.st_pr+s.mu_n*s.mu;
+  const rentals=s.rp_n*s.rp_rate+s.rc_n*s.rc_h*s.rc_rate+s.rr_n*s.rr_rate,events=s.ev_n*s.ev_net;
+  const inc={dues:duesT,cls:clsRev+dpRev,stu:studios,rent:rentals+events,sup:s.sup};
+  const incT=inc.dues+inc.cls+inc.stu+inc.rent+inc.sup;
+  const floorH=oh+od*s.setup;
+  const WT=s.wt_n,wtH=Math.min(WT*s.wt_hrs,floorH*s.wt_max/100);
+  const wl={floor:W*(floorH-wtH)*s.floor_wage,second:W*s.second_hrs*s.floor_wage,mgr:W*s.mgr_hrs*s.mgr_wage,clean:W*s.clean_hrs*s.clean_wage};
+  const wages=paid?wl.floor+wl.second+wl.mgr+wl.clean:0;
+  const tax=wages*s.burden/100,svc=paid?s.pr_svc:0,payroll=wages+tax+svc;
+  const fixed=s.fx+(s.repay?s.fx_back:0);
+  const cons=(DT+NO+WT)*s.cons,proc=(duesT+clsRev+dpRev+s.sup+rentals)*s.proc/100,fs=incT*s.fs/100;
+  const other=s.reserve+s.ins+s.soft+cons+proc+fs;
+  const cost={bld:fixed,pay:payroll,ins:instr+mats,oth:other};
+  const costT=fixed+payroll+instr+mats+other;
+  const supply=oh*s.conc,memDemand=(DT*s.v_dt+NO*s.v_no*0.6+WT*s.v_dt)*s.vh,dpDemand=s.dp_n/W*s.vh,demand=memDemand+dpDemand;
+  const access=DT+NO+WT,avgH=access>0?memDemand/access:(s.v_dt*s.vh);
+  return {oh,od,floorH,WT,wtH,wtSave:W*wtH*s.floor_wage*(1+s.burden/100),R,DT,NO,PO,dues,duesT,commCost,issued,used,extra,drop,seats,per,clsM,clsW,seatCost,instr,mats,clsRev,dpRev,
+    studios,rentals,events,inc,incT,wl,wages,tax,svc,payroll,fixed,cons,proc,fs,other,cost,costT,net:incT-costT,
+    supply,demand,util:supply>0?demand/supply:(demand>0?9:0),comfort:avgH>0?Math.max(0,Math.floor((0.75*supply-dpDemand)/avgH)):0,dpDemand,members:R+DT+NO,access};
+}
+function solve(s,sc){
+  const a=model(s,sc,{f:0}).net,b=model(s,sc,{f:1}).net,fx=b-a>0?-a/(b-a):Infinity;
+  const ka=model(s,sc,{k:0}).net,kb=model(s,sc,{k:1}).net,kk=kb-ka>0?-ka/(kb-ka):Infinity;
+  const m=model(s,sc);
+  return {f:fx,need:isFinite(fx)?Math.ceil(fx*m.members):Infinity,needAccess:isFinite(fx)?Math.ceil(fx*m.access):Infinity,priceChange:isFinite(kk)?kk-1:Infinity};
+}
+function contrib(s,price,cr,floor){const per=s.cl_cap*s.cl_fill/100,seat=(per>0?s.cl_pay/per:0)+s.cl_mat;
+  const cls=cr*(s.cl_use/100)*seat,fees=price*(s.proc+s.fs)/100+(floor?s.cons:0);return {cls,fees,left:price-cls-fees};}
+function ramp(s,sc){let R=s.g_r0,DT=s.g_dt0,NO=s.g_no0,cum=0;const out=[];
+  for(let i=0;i<24;i++){const m=model(Object.assign({},s,{r_n:R,dt_n:DT,no_n:NO}),sc,{payroll:i>=s.g_staff});cum+=m.net;
+    out.push({i,R,DT,NO,net:m.net,cum,util:m.util});
+    const b=(i===2||i===4)?s.g_boost:1,ch=1-s.g_ch/100;R=R*ch+s.g_r*b;DT=DT*ch+s.g_dt*b;NO=NO*ch+s.g_no*b;}
+  return out;}
+
+// ---------- Format ----------
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>(v<0?"−":"")+"$"+Math.round(Math.abs(v)).toLocaleString("en-US");
+const kmoney=v=>Math.abs(v)>=1000?(v<0?"−":"")+"$"+(Math.abs(v)/1000).toFixed(Math.abs(v)>=10000?0:1).replace(/\.0$/,"")+"k":money(v);
+const pct=v=>Math.round(v*100)+"%";
+const hr=h=>{const H=((h%24)+24)%24,m=Math.round((h%1)*60),ap=H<12?"am":"pm",x=H%12===0?12:H%12;return x+(m?":"+String(m).padStart(2,"0"):"")+" "+ap;};
+const hshort=h=>{const H=((h%24)+24)%24,m=Math.round((h%1)*60),x=H%12===0?12:H%12;return x+(m?":"+String(m).padStart(2,"0"):"");};
+const n1=v=>Math.round(v*10)/10;
+const needTxt=sv=>!isFinite(sv.need)?"–":sv.need<=0?"0":String(sv.need);
+
+// ---------- Inputs ----------
+const SRC={docs:"your docs",research:"research",estimate:"estimate"};
+function inp(k){const m=META[k];const id="in-"+k;
+  const unit=m.u==="$"?" ($)":m.u?" ("+m.u+")":"";
+  return `<div class="in"><label for="${id}">${esc(m.l)}${esc(unit)}<small><span class="tag ${m.src}">${SRC[m.src]}</span>${m.n?" · "+esc(m.n):""}</small></label><input type="number" id="${id}" data-key="${k}" step="${m.st}" min="0" value="${S[k]}" inputmode="decimal"></div>`;}
+function fill(id,keys){$(id).innerHTML=keys.map(inp).join("");}
+function buildInputs(){
+  fill("ins-cls",["cl_mem","cl_pay","cl_cap"]);
+  fill("ins-pay",["floor_wage","mgr_hrs","mgr_wage"]);
+  fill("ins-drop",["cl_drop","cl_drop_n"]);
+  fill("ins-po",["po_price","po_n"]);
+  fill("ins-comm",["comm_share","comm_disc"]);
+}
+function syncInputs(){document.querySelectorAll("[data-key]").forEach(el=>{const k=el.dataset.key;if(el.type==="checkbox")el.checked=!!S[k];else if(document.activeElement!==el)el.value=S[k];});}
+const STAFFKEYS=["second_hrs","mgr_hrs","clean_hrs"];
+document.addEventListener("input",e=>{const el=e.target,k=el.dataset&&el.dataset.key;
+  if(k){if(el.type==="checkbox")S[k]=el.checked;else{const v=parseFloat(el.value);if(isNaN(v))return;S[k]=Math.max(0,v);}
+    if(STAFFKEYS.includes(k))PLAN="custom";render();return;}
+  if(el.dataset&&el.dataset.day){const d=el.dataset.day,f=el.dataset.f;const x=SCHED[d];
+    if(f==="mode")x[0]=el.value;else{x[f==="o"?1:2]=parseFloat(el.value);if(x[2]<=x[1])x[2]=Math.min(24,x[1]+1);}
+    PLAN="custom";buildDays();render();}
+});
+document.addEventListener("change",e=>{const el=e.target;if(el.dataset&&el.dataset.key&&el.type==="number")el.value=S[el.dataset.key];});
+
+function buildDays(){if(!$("days"))return;const hOpts=sel=>{let o="";for(let h=6;h<=24;h++)o+=`<option value="${h}" ${h===sel?"selected":""}>${hr(h)}</option>`;return o;};
+  $("days").innerHTML=DAYS.map(d=>{const [m,o,c]=SCHED[d];return `<div class="dayc"><b>${d}</b>
+    <select aria-label="${d} use" data-day="${d}" data-f="mode" id="d-${d}-m"><option value="open" ${m==="open"?"selected":""}>Open</option><option value="rent" ${m==="rent"?"selected":""}>Rentals</option><option value="closed" ${m==="closed"?"selected":""}>Closed</option></select>
+    <select aria-label="${d} opens" data-day="${d}" data-f="o" id="d-${d}-o" ${m==="closed"?"disabled":""}>${hOpts(o)}</select>
+    <select aria-label="${d} closes" data-day="${d}" data-f="c" id="d-${d}-c" ${m==="closed"?"disabled":""}>${hOpts(c)}</select></div>`;}).join("");}
+
+// ---------- Render: board ----------
+const H0=8,H1=24;
+const X=h=>((Math.min(H1,Math.max(H0,h))-H0)/(H1-H0))*100;
+function placeClasses(sc,n,len){const slots=[];DAYS.forEach(d=>{const [m,o,c]=sc[d];if(m!=="open")return;const k=Math.floor((c-o-0.5)/len);for(let j=0;j<k;j++)slots.push({d,j,st:c-0.5-(j+1)*len});});
+  slots.sort((a,b)=>a.j-b.j||DAYS.indexOf(a.d)-DAYS.indexOf(b.d));return {placed:slots.slice(0,n),short:Math.max(0,n-slots.length)};}
+function renderBoard(m){if(!$("board"))return;
+  const narrow=$("board").clientWidth<560;const step=narrow?4:2;
+  let ax=`<div class="axis"><span></span><div class="tr">`;for(let h=H0;h<=H1;h+=step){ax+=`<span style="left:${X(h)}%">${hshort(h)}${h===12?" pm":h===H0?" am":""}</span>`;}ax+=`</div></div>`;
+  const nCls=Math.round(m.clsW),pc=placeClasses(SCHED,nCls,S.cl_len),keys=S.no_n>0;
+  const rows=DAYS.map(d=>{const [md,o,c]=SCHED[d];let b="";
+    for(let h=H0+2;h<H1;h+=2)b+=`<span class="grid" style="left:${X(h)}%"></span>`;
+    const key=(a,z)=>keys&&z>a?`<div class="blk key" style="left:${X(a)}%;width:${X(z)-X(a)}%">${X(z)-X(a)>(narrow?34:14)?"Keyholders":""}</div>`:"";
+    if(md==="closed"){b+=key(H0,H1);}
+    else{b+=key(H0,o)+key(c,H1);
+      const w=X(c)-X(o);
+      b+=`<div class="blk ${md==="open"?"open":"rent"}" style="left:${X(o)}%;width:${w}%">${w>(narrow?30:16)?(md==="open"?"Open studio":"Rentals"):(w>14?(md==="open"?"Open":""):"")}</div>`;
+      if(md==="open")pc.placed.filter(p=>p.d===d).forEach(p=>{const cw=X(p.st+S.cl_len)-X(p.st);b+=`<div class="blk cls" style="left:${X(p.st)}%;width:${cw}%" title="Class ${hr(p.st)}–${hr(p.st+S.cl_len)}">${cw>9?"Class":""}</div>`;});}
+    const lab=md==="closed"?"Closed":`${hshort(o)}–${hr(c)}`;
+    return `<div class="brow"><div class="bday"><b>${d}</b><small>${md==="rent"?"Rentals ":""}${lab}</small></div><div class="track">${b}</div></div>`;}).join("");
+  $("board").innerHTML=ax+rows;
+  $("board-legend").innerHTML=`<span><i style="background:var(--sky-t);border:1.5px solid var(--sky)"></i>Open studio, staffed <b>${n1(m.oh)} h/wk</b></span>
+   <span><i style="background:var(--mag)"></i>Classes <b>${nCls}/wk</b></span>
+   <span><i style="background:var(--rent-t);border:1.5px solid var(--rent)"></i>Rentals</span>
+   ${keys?`<span><i style="background:repeating-linear-gradient(135deg,var(--owl-t) 0 4px,transparent 4px 7px);border:1px dashed var(--owl)"></i>Keyholder hours, unstaffed</span>`:""}`;
+  $("week-note").textContent=`${n1(m.oh)} staffed open-studio hours a week across ${m.od} days. A paid floor lead covers every one of them, plus ${S.setup} hours a day to open and close.`+(pc.short?` ${pc.short} classes a week don't fit in these hours; add hours or make classes shorter.`:"");
+}
+
+// ---------- Render: figures, plans, tiers ----------
+function renderFigs(m,sv){
+  $("f-net").textContent=money(m.net);
+  const st=m.net>=250?["good","Covers costs"]:m.net>=0?["warn","Just covering"]:["crit","Short "+money(-m.net)];
+  $("f-net-s").innerHTML=`<span class="pill ${st[0]}">${st[1]}</span>`;
+  $("f-pay").textContent=money(m.payroll);
+  $("f-pay-s").textContent=`${n1(m.oh)} open hours a week`;
+  $("f-need").textContent=needTxt(sv);
+  $("f-need-s").textContent=`you have ${Math.round(m.members)} at this mix`;
+  $("f-load").textContent=pct(m.util);
+  const ls=m.util<=0.75?["good","Room to grow"]:m.util<=1?["warn","Getting crowded"]:["crit","Over capacity"];
+  $("f-load-s").innerHTML=`<span class="pill ${ls[0]}">${ls[1]}</span>`;
+  const plan=PLAN==="custom"?"Your custom schedule":PLANS[PLAN].name+" staffing";
+  $("finding").innerHTML=`${esc(plan)}: ${n1(m.oh)} staffed hours a week and ${money(m.payroll)} a month in payroll. `+
+   (sv.need<=0?`Studio rent, rentals and supporters cover costs on their own; members add <b>${money(m.net)}</b> a month on top.`:isFinite(sv.need)?(m.net>=0?`At these prices it breaks even at about <b>${sv.need} members</b>; with ${Math.round(m.members)} it clears <b>${money(m.net)}</b> a month.`:`At these prices it breaks even at about <b>${sv.need} members</b>; with ${Math.round(m.members)} it is <b>${money(-m.net)}</b> short each month.`):`At these prices more members won't close the gap; raise prices or cut hours.`);
+  document.querySelectorAll("#plans button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.plan===PLAN));
+}
+function renderPlans(){if(!$("plan-table"))return;
+  const rows=Object.entries(PLANS).map(([id,P])=>{const s=Object.assign({},S,{second_hrs:P.second_hrs,mgr_hrs:P.mgr_hrs,clean_hrs:P.clean_hrs});
+    const m=model(s,P.sched),sv=solve(s,P.sched);
+    const sched=DAYS.filter(d=>P.sched[d][0]==="open").length;
+    return `<tr class="${id===PLAN?"cur":""}"><td><b>${P.name}</b><br><span class="small">${sched} open days · manager ${P.mgr_hrs} h/wk${P.second_hrs?` · second floor person ${P.second_hrs} h/wk`:""}</span></td>
+      <td class="r">${openHours(P.sched).h}</td><td class="r">${money(m.payroll)}</td><td class="r">${money(m.net)}</td><td class="r">${needTxt(sv)}</td><td class="r">${m.comfort}</td></tr>`;}).join("");
+  $("plan-table").innerHTML=`<thead><tr><th>Plan</th><th class="r">Open h/wk</th><th class="r">Payroll/mo</th><th class="r">Net/mo now</th><th class="r">Members to break even</th><th class="r">Floor members it holds</th></tr></thead><tbody>${rows}</tbody>`;
+}
+const TIERS=[
+ {id:"r",name:"Starter",sub:"Gives monthly · not buying a membership",floor:false,perks:["Any amount from $5; priced here at the average gift","Member rate on classes","15% off events","Early invites and a vote each season"]},
+ {id:"dt",name:"Open Studio",sub:"Every staffed open-studio hour",floor:true,perks:["Every staffed open-studio hour","Shared tools after a passport session","Co-working during open hours","One guest pass a month"]},
+ {id:"no",name:"Keyholder",sub:"Keys to the space",floor:true,prem:true,perks:["Everything in Open Studio","Own key: come in any hour","Storage shelf","First pick on print and music room blocks","Two guest passes a month"]},
+];
+function spots(id){const m=model(S,SCHED);
+  if(id==="no")return "";if(false)return S.no_cap>0?`<div class="pill ${S.no_n>=S.no_cap?"crit":S.no_cap-S.no_n<=3?"warn":"good"}">${Math.max(0,S.no_cap-Math.round(S.no_n))} of ${S.no_cap} key spots open</div>`:`<div class="small">Key spots: set a number below to show spots left.</div>`;
+  if(id==="dt")return `<div class="pill ${m.util<=0.75?"good":m.util<=1?"warn":"crit"}">Floor holds about ${m.comfort} open-studio members</div>`;
+  return "";}
+function wtCard(){const m=model(S,SCHED),dt=S.dt_price;
+  return `<article class="card"><div><div class="nm">Work trade</div><div class="sub">Free membership for front desk shifts</div></div>
+    <div class="pr">$0<small> / month</small></div>
+    <ul><li>Hold down the front desk: greet people, check members in, keep the floor safe</li><li>Open Studio membership in exchange</li><li>${S.wt_hrs} hours a week each</li></ul>
+    <div class="pill ${m.wtH>0?"good":"warn"}">Covers ${n1(m.wtH)} of ${n1(m.floorH)} floor hours a week</div>
+    <div class="small">Saves about ${money(m.wtSave)} a month in floor-lead wages, against ${money(S.wt_n*dt)} in Open Studio dues not collected.</div>
+    <div class="cin">${["wt_n"].map(inp).join("")}</div></article>`;}
+function dpCard(){const m=model(S,SCHED),p=S.dp_price,fees=p*(S.proc+S.fs)/100,left=p-fees,w=v=>Math.max(0,v)/Math.max(1,p)*100;
+  const pays=p>0?Math.ceil(S.dt_price/p):0;
+  return `<article class="card"><div><div class="nm">Day pass</div><div class="sub">One day · no membership</div></div>
+    <div class="pr">$${p}<small> / day</small></div>
+    <ul><li>Any staffed open-studio day</li><li>Shared tools you've had a passport session on</li><li>Co-working during open hours</li><li>Classes at the $${S.cl_drop} drop-in price</li></ul>
+    <div class="split" title="Card fees ${money(fees)} · left ${money(left)}"><span style="width:${w(fees)}%;background:var(--k-ins)"></span><span style="width:${w(left)}%;background:var(--good)"></span></div>
+    <div class="small">${money(left)} of each pass goes to staff and the building. ${n1(S.dp_n)} passes a month bring in ${money(m.dpRev)} and use about ${n1(m.dpDemand)} floor hours a week.</div>
+    ${pays>0?`<div class="pill good">An Open Studio membership pays off at ${pays} visits a month</div>`:""}
+    <div class="cin">${["dp_price","dp_n"].map(inp).join("")}</div></article>`;}
+function renderCards(){
+  const keep=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#cards");
+  const arr=TIERS.map(t=>{const p=S[t.id+"_price"],cr=S[t.id+"_cr"],c=contrib(S,p,cr,t.floor);
+    let holes="";for(let i=0;i<Math.max(cr,0)&&i<12;i++)holes+=`<span class="hole on"></span>`;
+    holes+=cr>0?`<span>${cr} class${cr===1?"":"es"} a month</span>`:`<span>Classes at $${S.cl_mem} member rate</span>`;
+    const w=v=>Math.max(0,v)/Math.max(1,p)*100;
+    return `<article class="card${t.prem?" prem":""}"><div><div class="nm">${t.name}</div><div class="sub">${t.sub}</div></div>
+      <div class="pr">$${p}<small> / month</small></div><div class="holes">${holes}</div>
+      <ul>${t.perks.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="split" title="Classes ${money(c.cls)} · supplies and fees ${money(c.fees)} · left ${money(c.left)}"><span style="width:${w(c.cls)}%;background:var(--mag)"></span><span style="width:${w(c.fees)}%;background:var(--k-ins)"></span><span style="width:${w(c.left)}%;background:var(--good)"></span></div>
+      <div class="small">${money(c.left)} of each full-price membership goes to staff and the building${c.cls>0?`; included classes cost about ${money(c.cls)}`:""}.</div>
+      ${spots(t.id)}
+      <div class="cin">${(t.id==="r"?["price","n"]:["price","n","cr"]).map(f=>inp(t.id+"_"+f)).join("")}</div></article>`;});arr.unshift(dpCard());const html=arr.join("")+wtCard();
+  if(!keep)$("cards").innerHTML=html;
+}
+
+// ---------- Render: payroll, classes, month ----------
+function renderPay(m){if(!$("pay-table"))return;
+  const b=1+S.burden/100;
+  const rows=[["Floor lead",`${n1(m.floorH-m.wtH)} h/wk`+(m.wtH>0?` <span class="small">(work trade covers ${n1(m.wtH)})</span>`:""),`$${S.floor_wage}/h`,m.wl.floor*b],["Second person on the floor",`${S.second_hrs} h/wk`,`$${S.floor_wage}/h`,m.wl.second*b],
+    ["Space and membership manager",`${S.mgr_hrs} h/wk`,`$${S.mgr_wage}/h`,m.wl.mgr*b],["Cleaning",`${S.clean_hrs} h/wk`,`$${S.clean_wage}/h`,m.wl.clean*b],["Payroll service","","",m.svc]];
+  $("pay-table").innerHTML=`<thead><tr><th>Role</th><th class="r">Hours</th><th class="r">Wage</th><th class="r">Per month</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td><td class="r">${money(r[3])}</td></tr>`).join("")}
+    <tr class="tot"><td>Payroll</td><td class="r">${n1((m.floorH-m.wtH+S.second_hrs+S.mgr_hrs+S.clean_hrs))} h/wk</td><td></td><td class="r">${money(m.payroll)}</td></tr>
+    <tr><td colspan="3">Instructors, paid per class (${n1(m.clsM)} classes a month)</td><td class="r">${money(m.instr)}</td></tr></tbody>`;
+  const perHour=W*S.floor_wage*b,dtc=contrib(S,S.dt_price*(1-(S.comm_share/100)*(S.comm_disc/100)),S.dt_cr,true).left;
+  $("pay-note").textContent=`Wages include ${S.burden}% for payroll taxes and workers' comp. Each hour added to the weekly schedule costs about ${money(perHour)} a month, which takes about ${dtc>0?n1(perHour/dtc):"–"} more Open Studio members to pay for.`;
+}
+function renderClasses(m){if(!$("cls-stats"))return;
+  const st=[["Classes a week",n1(m.clsW)],["Seats filled a month",Math.round(m.seats)],["Cost per seat",money(m.seatCost)],["Class income a month",money(m.clsRev)],["Instructors and materials",money(m.instr+m.mats)]];
+  $("cls-stats").innerHTML=st.map(([k,v])=>`<div class="stat"><span class="small">${k}</span><span class="big">${v}</span></div>`).join("");
+  $("cls-note").textContent=`Members redeem about ${Math.round(m.used)} included classes a month, plus ${Math.round(m.extra)} at the member rate and ${Math.round(m.drop)} non-member drop-ins. At ${S.cl_cap} seats and ${S.cl_fill}% full, that's ${n1(m.clsW)} classes a week. Included classes are the premium perk, so they cost the house money: about ${money(m.used*m.seatCost)} a month.`;
+}
+const INC=[["dues","Memberships and starters","--mag"],["stu","Studios and music room","--c-stu"],["rent","Rentals and events","--c-rent"],["cls","Classes and day passes","--c-cls"],["sup","Other gifts and sponsors","--c-sup"]];
+const COST=[["bld","Building","--k-bld"],["pay","Payroll","--k-pay"],["ins","Instructors and materials","--k-ins"],["oth","Insurance, supplies, software, fees","--k-oth"]];
+function renderMonth(m,sv){
+  const mx=Math.max(m.incT,m.costT,1);
+  $("bar-inc").innerHTML=INC.map(([k,l,c])=>`<span title="${l}: ${money(m.inc[k])}" style="width:${Math.max(0,m.inc[k])/mx*100}%;background:var(${c})"></span>`).join("");
+  $("bar-cost").innerHTML=COST.map(([k,l,c])=>`<span title="${l}: ${money(m.cost[k])}" style="width:${m.cost[k]/mx*100}%;background:var(${c})"></span>`).join("");
+  $("bar-inc-v").textContent=money(m.incT);$("bar-cost-v").textContent=money(m.costT);
+  $("month-legend").innerHTML=INC.map(([k,l,c])=>`<span><i style="background:var(${c})"></i>${l} <b>${money(m.inc[k])}</b></span>`).join("")+COST.map(([k,l,c])=>`<span><i style="background:var(${c})"></i>${l} <b>${money(m.cost[k])}</b></span>`).join("");
+  const pc=sv.priceChange;
+  $("month-note").innerHTML=`Payroll is ${pct(m.payroll/m.costT)} of costs and memberships bring in ${pct(m.duesT/Math.max(1,m.incT))} of income. `+
+    (isFinite(pc)?(pc>0?`To break even with today's members, raise every membership price by about <b>${Math.ceil(pc*100)}%</b>.`:`With today's members, prices could drop about ${Math.floor(-pc*100)}% and still break even.`):"");
+  const ti=[["Starters",m.dues.r],["Open Studio members",m.dues.dt],["Keyholders",m.dues.no],["Partner orgs",m.dues.po],["Classes",m.clsRev],["Day passes",m.dpRev],["Studios and music room",m.studios],["Rentals",m.rentals],["Events, net",m.events],["Other gifts and sponsors",S.sup]];
+  $("t-inc").innerHTML=`<thead><tr><th>Income</th><th class="r">Per month</th></tr></thead><tbody>${ti.map(r=>`<tr><td>${r[0]}</td><td class="r">${money(r[1])}</td></tr>`).join("")}<tr class="tot"><td>Total</td><td class="r">${money(m.incT)}</td></tr></tbody>`+
+    (m.commCost>0?`<caption style="caption-side:bottom;text-align:left" class="small">Dues already include ${money(m.commCost)} of community-rate discounts.</caption>`:"");
+  const tc=[["Building",m.fixed],["Payroll",m.payroll],["Instructors",m.instr],["Class materials",m.mats],["Supplies",m.cons],["Added insurance",S.ins],["Equipment reserve",S.reserve],["Software",S.soft],["Card processing",m.proc],["Fiscal sponsor fee",m.fs]];
+  $("t-cost").innerHTML=`<thead><tr><th>Costs</th><th class="r">Per month</th></tr></thead><tbody>${tc.filter(r=>r[1]>0||r[0]==="Payroll").map(r=>`<tr><td>${r[0]}</td><td class="r">${money(r[1])}</td></tr>`).join("")}<tr class="tot"><td>Total</td><td class="r">${money(m.costT)}</td></tr><tr class="tot"><td>Net</td><td class="r">${money(m.net)}</td></tr></tbody>`;
+}
+
+// ---------- Render: ramp charts ----------
+const ros={};
+function chart(id,draw){const el=$(id);if(!ros[id]){ros[id]=new ResizeObserver(()=>draw(el));ros[id].observe(el);}el._draw=draw;draw(el);}
+function nice(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p;}
+function frame(el,lo,hi,ml,mr,fmt){const Wd=el.clientWidth,Hd=el.clientHeight,mt=14,mb=28;
+  const x=i=>ml+(Wd-ml-mr)*i/23,y=v=>mt+(Hd-mt-mb)*(1-(v-lo)/((hi-lo)||1));
+  let g=`<rect x="${x(2)-(Wd-ml-mr)/46}" y="${mt}" width="${(Wd-ml-mr)/23*3}" height="${Hd-mt-mb}" fill="var(--mag-t)"/>`;
+  for(let t=0;t<=4;t++){const v=lo+(hi-lo)*t/4;g+=`<line x1="${ml}" x2="${Wd-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${ml-6}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;}
+  const st=Wd<520?6:3;for(let i=0;i<24;i+=st)g+=`<text x="${x(i)}" y="${Hd-8}" text-anchor="middle">${MONTHS[i]}</text>`;
+  return {Wd,Hd,x,y,g,mt,mb};}
+function hover(el,f,ml,mr,html){const svg=el.querySelector("svg");let tip=el.querySelector(".tip");if(!tip){tip=document.createElement("div");tip.className="tip";tip.hidden=true;el.appendChild(tip);}
+  const cross=svg.querySelector(".cross");
+  const mv=ev=>{const r=svg.getBoundingClientRect(),px=ev.clientX-r.left;let i=Math.round((px-ml)/((r.width-ml-mr)/23));i=Math.max(0,Math.min(23,i));
+    const cx=f.x(i);cross.setAttribute("x1",cx);cross.setAttribute("x2",cx);cross.style.display="";tip.innerHTML=html(i);tip.hidden=false;
+    tip.style.left=Math.max(0,Math.min(r.width-tip.offsetWidth,cx+12))+"px";tip.style.top="0px";};
+  svg.onpointermove=mv;svg.onpointerdown=mv;svg.onpointerleave=()=>{tip.hidden=true;cross.style.display="none";};}
+let RAMP=[];
+function drawMem(el){const d=RAMP;if(!d.length||!el.clientWidth)return;const ml=40,mr=Math.min(118,el.clientWidth*0.28);
+  const top=d.map(p=>p.R+p.DT+p.NO),hi=nice(Math.max(...top,10)),f=frame(el,0,hi,ml,mr,v=>Math.round(v));
+  const ser=[["NO","Keyholders","--mag"],["DT","Open Studio","--sky"],["R","Starters","--c-sup"]];
+  let s=`<svg role="img" aria-label="Members by tier over 24 months">${f.g}`,base=d.map(()=>0);const ends=[];
+  ser.forEach(([k,l,c])=>{const up=d.map((p,i)=>base[i]+p[k]);
+    const pts=up.map((v,i)=>`${f.x(i)},${f.y(v)}`).join(" ")+" "+base.map((v,i)=>`${f.x(i)},${f.y(v)}`).reverse().join(" ");
+    s+=`<polygon points="${pts}" fill="var(${c})" fill-opacity="${k==="R"?0.45:0.8}" stroke="var(--bg)" stroke-width="1.5"/>`;
+    ends.push({y:f.y((base[23]+up[23])/2),t:`${l} ${Math.round(d[23][k])}`});base=up;});
+  ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<16)ends[i].y=ends[i-1].y+16;
+  ends.forEach(e=>s+=`<text class="lab" x="${f.x(23)+8}" y="${e.y+4}">${esc(e.t)}</text>`);
+  s+=`<line class="cross" y1="${f.mt}" y2="${f.Hd-f.mb}" stroke="var(--ink2)" stroke-dasharray="3 3" style="display:none"/></svg>`;
+  el.innerHTML=s;hover(el,f,ml,mr,i=>`<b>${MONTHS[i]}</b><span>Keyholders ${Math.round(d[i].NO)}</span><span>Open Studio members ${Math.round(d[i].DT)}</span><span>Starters ${Math.round(d[i].R)}</span><span>Floor load ${pct(d[i].util)}</span>`);}
+function drawCash(el){const d=RAMP;if(!d.length||!el.clientWidth)return;const ml=50,mr=Math.min(110,el.clientWidth*0.26);
+  const vals=d.map(p=>p.cum),lo0=Math.min(0,...vals),hi0=Math.max(0,...vals);
+  const lo=lo0<0?-nice(-lo0):0,hi=hi0>0?nice(hi0):(lo<0?-lo*0.25:1),f=frame(el,lo,hi,ml,mr,kmoney);
+  let s=`<svg role="img" aria-label="Running cash total over 24 months">${f.g}`;
+  const sx=f.x(S.g_staff);s+=`<line x1="${sx}" x2="${sx}" y1="${f.mt}" y2="${f.Hd-f.mb}" stroke="var(--ink)" stroke-dasharray="5 4"/>`;
+  s+=`<line x1="${ml}" x2="${f.Wd-mr}" y1="${f.y(0)}" y2="${f.y(0)}" stroke="var(--ink)" stroke-width="1.25"/>`;
+  const area=`${f.x(0)},${f.y(0)} `+vals.map((v,i)=>`${f.x(i)},${f.y(Math.min(0,v))}`).join(" ")+` ${f.x(23)},${f.y(0)}`;
+  s+=`<polygon points="${area}" fill="var(--crit)" fill-opacity=".14"/>`;
+  s+=`<polyline points="${vals.map((v,i)=>`${f.x(i)},${f.y(v)}`).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const mi=vals.indexOf(Math.min(...vals));
+  if(vals[mi]<0){s+=`<circle cx="${f.x(mi)}" cy="${f.y(vals[mi])}" r="5" fill="var(--crit)" stroke="var(--bg)" stroke-width="2"/><text class="lab" x="${f.x(mi)}" y="${f.y(vals[mi])+20}" text-anchor="middle">Lowest ${money(vals[mi])}</text>`;}
+  s+=`<circle cx="${f.x(23)}" cy="${f.y(vals[23])}" r="4" fill="var(--ink)"/><text class="lab" x="${f.x(23)+8}" y="${f.y(vals[23])+4}">${money(vals[23])}</text>`;
+  s+=`<line class="cross" y1="${f.mt}" y2="${f.Hd-f.mb}" stroke="var(--ink2)" stroke-dasharray="3 3" style="display:none"/></svg>`;
+  el.innerHTML=s;hover(el,f,ml,mr,i=>`<b>${MONTHS[i]}</b><span>Net that month ${money(d[i].net)}</span><span>Running total ${money(d[i].cum)}</span>`);}
+function renderRamp(){if(!$("ch-mem"))return;RAMP=ramp(S,SCHED);
+  chart("ch-mem",drawMem);chart("ch-cash",drawCash);
+  $("lg-mem").innerHTML=`<span><i style="background:var(--mag)"></i>Keyholders</span><span><i style="background:var(--sky)"></i>Open Studio members</span><span><i style="background:var(--c-sup);opacity:.6"></i>Starters</span>`;
+  const low=Math.min(...RAMP.map(p=>p.cum)),be=RAMP.findIndex((p,i)=>i>=S.g_staff&&p.net>=0);
+  const end=RAMP[23];
+  $("cash-h").textContent=low<0?`Cash needed to get there: ${money(-low)}`:"Cash, running total";
+  $("ramp-note").innerHTML=`Payroll starts in ${MONTHS[S.g_staff]} while membership is still growing. `+(low<0?`The running total bottoms out at <b>${money(low)}</b>, so you'd need about ${money(-low)} in reserves or unrestricted grants to cover payroll until members catch up. `:"Membership grows fast enough that you never dip below zero. ")+
+    (be>=0?`Months turn positive from ${MONTHS[be]}. `:`Months don't turn positive within two years at this growth. `)+`By December 2028: ${Math.round(end.R+end.DT+end.NO)} members, ${Math.round(end.DT+end.NO)} of them using the floor.`;
+}
+
+function renderSimple(m){
+  const b=1+S.burden/100,plan=PLAN==="custom"?"custom":PLANS[PLAN].name;
+  $("pay-note2").textContent=`Payroll is ${money(m.payroll)} a month: a floor lead for ${n1(m.floorH-m.wtH)} hours a week (${plan} hours, after work trade), the manager, and ${S.clean_hrs} hours of cleaning, plus ${S.burden}% payroll taxes.`;
+  $("cls-note2").textContent=`About ${n1(m.clsW)} classes a week. Instructors and materials cost ${money(m.instr+m.mats)} a month; class sales bring in ${money(m.clsRev)}.`;
+  $("po-note").textContent=`${S.po_n} partner org${S.po_n===1?"":"s"} bring in ${money(m.dues.po)} a month.`;
+  $("comm-note").textContent=`The discount costs ${money(m.commCost)} a month. Starter gifts bring in ${money(m.dues.r)}.`;
+  $("fixed-note").textContent=`Studios and the music room ${money(m.studios)} a month, rentals and events ${money(m.rentals+m.events)}, building costs ${money(m.fixed)} including the back-tax and HOA repayment, insurance, software and repairs ${money(S.ins+S.soft+S.reserve)}. The full model has inputs for these.`;
+}
+function render(){const m=model(S,SCHED),sv=solve(S,SCHED);
+  renderSimple(m);renderFigs(m,sv);renderBoard(m);renderPlans();renderCards();renderPay(m);renderClasses(m);renderMonth(m,sv);renderRamp();syncInputs();}
+
+document.addEventListener("focusout",e=>{if(e.target.closest&&e.target.closest("#cards"))setTimeout(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest("#cards")))renderCards();},0);});
+$("plans").addEventListener("click",e=>{const b=e.target.closest("button[data-plan]");if(!b)return;applyPlan(b.dataset.plan);buildDays();render();});
+$("reset").addEventListener("click",()=>{resetAll();buildInputs();buildDays();render();});
+buildInputs();buildDays();render();
+window.__gym={model,solve,ramp,PLANS,get S(){return S},get SCHED(){return SCHED}};
+}
+</script>
+
+</body>
+</html>
