@@ -4,8 +4,9 @@
 // handles two kinds of requests:
 //
 //   POST /api/signup         email list sign-ups from the site's forms
-//   POST /api/join           founding member sign-ups from the Membership page
-//   GET  /api/founding       how many founding members so far (for the progress bar)
+//   POST /api/join           Starter, member and work trade sign-ups (Membership and Support pages)
+//   GET  /api/founding       Starter gifts so far (for the goal bar)
+//   GET  /api/spots          caps and spots taken for every capped offering
 //   /admin ...               password-protected lists of members and sign-ups
 //
 // Sign-ups are stored in a Cloudflare D1 database (binding DB) and, when the
@@ -18,8 +19,15 @@
 //   SHEET_SECRET       shared secret, same value as SECRET in Code.gs
 // Optional variables:
 //   FOUNDING_GOAL_MONTHLY   dollars a month, defaults to 3000
-//   FOUNDING_OFFSET         founding members who joined offline, added to the count
+//   FOUNDING_OFFSET         Starters who joined offline, added to the count
 //   FOUNDING_OFFSET_MONTHLY their monthly dollars, added to the total
+//   Spot caps (blank or unset = the site shows no count):
+//     OPEN_STUDIO_SPOTS, KEY_SPOTS, WORKTRADE_SPOTS
+//     STUDIO_SHARED_SPOTS, STUDIO_PRIVATE_SPOTS, MUSIC_ROOM_SPOTS
+//   People who joined offline, added to the spots taken:
+//     OPEN_STUDIO_TAKEN_OFFSET, KEY_TAKEN_OFFSET, WORKTRADE_TAKEN_OFFSET
+//   Studios and the music room are not in /admin, so set how many are taken:
+//     STUDIO_SHARED_TAKEN, STUDIO_PRIVATE_TAKEN, MUSIC_ROOM_TAKEN
 
 const SCHEMA = `CREATE TABLE IF NOT EXISTS signups (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -44,24 +52,41 @@ const MEMBERS_SCHEMA = `CREATE TABLE IF NOT EXISTS members (
   sheet_status TEXT
 )`;
 
-// 'supporter' is the founding drive; the rest is artist membership.
-// rider and pwyc are from the first version of the page and still count as supporters.
+// Levels. 'supporter' is Starter: giving monthly without a membership (it counts toward the goal bar).
+// Prices live in MEMBERSHIP near the top of the script in public/index.html; the page sends the
+// amount, and this file only checks that it is sensible. Work trade is always $0.
 const SUPPORTER_TIERS = ['supporter', 'rider', 'pwyc'];
 const TIERS = {
-  supporter: { name: 'Founding Community Supporter', amount: null, min: 5 },
-  rider: { name: 'Rider', amount: 15 },
-  daytripper: { name: 'Day Tripper', amount: 45 },
-  nightowl: { name: 'Night Owl', amount: 95 },
-  partner: { name: 'Partner Org', amount: 150 },
-  pwyc: { name: 'Rider (pay what you can)', amount: null, min: 5 },
+  supporter: { name: 'Starter', min: 5 },
+  openstudio: { name: 'Open Studio' },
+  keyholder: { name: 'Keyholder' },
+  worktrade: { name: 'Work trade', amount: 0 },
+  partner: { name: 'Partner Org' },
 };
-const STATUSES = ['signed up', 'paying', 'cancelled'];
+// Values saved before the Dec 2026 rename keep working and show under the new names.
+const OLD_TIERS = { daytripper: 'openstudio', nightowl: 'keyholder', rider: 'supporter', pwyc: 'supporter' };
+const tierKey = (t) => OLD_TIERS[t] || t;
+const tierName = (t) => (TIERS[tierKey(t)] || {}).name || t;
+// 'waitlist' = signed up after that level was full. They don't take a spot until moved to 'signed up'.
+const STATUSES = ['waitlist', 'signed up', 'paying', 'cancelled'];
+const HOLDS_SPOT = "status IN ('signed up', 'paying')";
+
+// Capped offerings. Members' spots are counted from /admin; studios and the music room from variables.
+const SPOTS = {
+  openstudio: { cap: 'OPEN_STUDIO_SPOTS', offset: 'OPEN_STUDIO_TAKEN_OFFSET', tiers: ['openstudio', 'daytripper'] },
+  keyholder: { cap: 'KEY_SPOTS', offset: 'KEY_TAKEN_OFFSET', tiers: ['keyholder', 'nightowl'] },
+  worktrade: { cap: 'WORKTRADE_SPOTS', offset: 'WORKTRADE_TAKEN_OFFSET', tiers: ['worktrade'] },
+  studio_shared: { cap: 'STUDIO_SHARED_SPOTS', taken: 'STUDIO_SHARED_TAKEN' },
+  studio_private: { cap: 'STUDIO_PRIVATE_SPOTS', taken: 'STUDIO_PRIVATE_TAKEN' },
+  music_room: { cap: 'MUSIC_ROOM_SPOTS', taken: 'MUSIC_ROOM_TAKEN' },
+};
 
 const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/;
 const TZ = 'America/Los_Angeles';
 
 // Columns added after the first version; older databases get them on the fly.
 const LATER_COLUMNS = ['skills', 'member'];
+const LATER_MEMBER_COLUMNS = ['community'];
 
 let schemaReady = null;
 function ensureSchema(env) {
@@ -73,6 +98,10 @@ function ensureSchema(env) {
       const have = new Set(results.map((c) => c.name));
       for (const col of LATER_COLUMNS) {
         if (!have.has(col)) await env.DB.prepare(`ALTER TABLE signups ADD COLUMN ${col} TEXT`).run();
+      }
+      const mcols = new Set((await env.DB.prepare('PRAGMA table_info(members)').all()).results.map((c) => c.name));
+      for (const col of LATER_MEMBER_COLUMNS) {
+        if (!mcols.has(col)) await env.DB.prepare(`ALTER TABLE members ADD COLUMN ${col} TEXT`).run();
       }
     })().catch((err) => {
       schemaReady = null;
@@ -99,6 +128,10 @@ export default {
       if (path === '/api/founding') {
         await ensureSchema(env);
         return json(await foundingStats(env), 200, { 'Cache-Control': 'public, max-age=30' });
+      }
+      if (path === '/api/spots') {
+        await ensureSchema(env);
+        return json({ ok: true, spots: await spotStats(env) }, 200, { 'Cache-Control': 'public, max-age=30' });
       }
       if (path === '/admin' || path.startsWith('/admin/')) {
         return await handleAdmin(request, env, ctx, url, path);
@@ -171,7 +204,7 @@ async function handleSignup(request, env, ctx) {
   return json({ ok: true, already: true });
 }
 
-// --------------------------------------------------------- founding members
+// ------------------------------------------------- Starters and members
 
 function foundingGoal(env) { return Number(env.FOUNDING_GOAL_MONTHLY) > 0 ? Number(env.FOUNDING_GOAL_MONTHLY) : 3000; }
 
@@ -188,6 +221,33 @@ async function foundingCount(env) {
   return r.n + (Number(env.FOUNDING_OFFSET) > 0 ? Math.floor(Number(env.FOUNDING_OFFSET)) : 0);
 }
 
+// A whole number from a variable, or null when it's blank or not a number.
+function whole(v) {
+  if (v == null || String(v).trim() === '') return null;
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+async function spotStats(env) {
+  const out = {};
+  for (const [key, s] of Object.entries(SPOTS)) {
+    const cap = whole(env[s.cap]);
+    let taken;
+    if (s.tiers) {
+      const list = s.tiers.map((x) => `'${x}'`).join(',');
+      const r = await env.DB.prepare(`SELECT COUNT(*) AS n FROM members WHERE ${HOLDS_SPOT} AND tier IN (${list})`).first();
+      taken = r.n + (whole(env[s.offset]) || 0);
+    } else {
+      taken = whole(env[s.taken]) || 0;
+    }
+    const waiting = s.tiers
+      ? (await env.DB.prepare(`SELECT COUNT(*) AS n FROM members WHERE status = 'waitlist' AND tier IN (${s.tiers.map((x) => `'${x}'`).join(',')})`).first()).n
+      : 0;
+    out[key] = { cap, taken, open: cap == null ? null : Math.max(0, cap - taken), full: cap != null && taken >= cap, waitlist: waiting };
+  }
+  return out;
+}
+
 async function handleJoin(request, env, ctx) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'bad origin' }, 403);
   let data;
@@ -196,13 +256,13 @@ async function handleJoin(request, env, ctx) {
 
   const email = clean(data.email, 254).toLowerCase();
   if (!EMAIL_RE.test(email)) return json({ ok: false, error: 'invalid email' }, 400);
-  const tierKey = clean(data.tier, 20);
-  const tier = TIERS[tierKey];
+  const level = tierKey(clean(data.tier, 20));
+  const tier = TIERS[level];
   if (!tier) return json({ ok: false, error: 'invalid level' }, 400);
   let amount = tier.amount;
   if (amount == null) {
     amount = Math.round(Number(data.amount));
-    if (!(amount >= tier.min && amount <= 10000)) return json({ ok: false, error: 'invalid amount' }, 400);
+    if (!(amount >= (tier.min || 0) && amount <= 10000)) return json({ ok: false, error: 'invalid amount' }, 400);
   }
   const first = clean(data.first, 80), last = clean(data.last, 80);
   if (!first || !last) return json({ ok: false, error: 'missing name' }, 400);
@@ -210,25 +270,33 @@ async function handleJoin(request, env, ctx) {
   const row = {
     email, first, last,
     phone: clean(data.phone, 40), org: clean(data.org, 120),
-    tier: tierKey, tier_name: tier.name, amount,
+    tier: level, tier_name: tier.name, amount,
+    community: data.community === true || data.community === 'yes' ? 'yes' : '',
     wall: clean(data.wall, 80), skills: clean(data.skills, 300), notes: clean(data.notes, 2000),
     created_at: new Date().toISOString(),
   };
 
   await ensureSchema(env);
-  const existing = await env.DB.prepare('SELECT id FROM members WHERE email = ?1').bind(email).first();
+  const existing = await env.DB.prepare('SELECT id, tier, status FROM members WHERE email = ?1').bind(email).first();
+  // Someone already holding a spot at this level keeps it. Otherwise a full level puts them on the waitlist.
+  const keeps = existing && tierKey(existing.tier) === level && ['signed up', 'paying'].includes(existing.status);
+  let status = keeps ? existing.status : 'signed up';
+  if (!keeps && SPOTS[level]) {
+    const spot = (await spotStats(env))[level];
+    if (spot.full) status = 'waitlist';
+  }
   if (existing) {
     // Same person signing up again: keep their original date, update their choices.
     await env.DB.prepare(
       `UPDATE members SET first=?2, last=?3, phone=?4, org=?5, tier=?6, amount=?7, wall=?8, skills=?9, notes=?10,
-         status = CASE WHEN status = 'cancelled' THEN 'signed up' ELSE status END, sheet_status='pending'
+         community=?11, status=?12, sheet_status='pending'
        WHERE email = ?1`
-    ).bind(email, row.first, row.last, row.phone, row.org, row.tier, row.amount, row.wall, row.skills, row.notes).run();
+    ).bind(email, row.first, row.last, row.phone, row.org, row.tier, row.amount, row.wall, row.skills, row.notes, row.community, status).run();
   } else {
     await env.DB.prepare(
-      `INSERT INTO members (email, first, last, phone, org, tier, amount, wall, skills, notes, created_at, sheet_status)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 'pending')`
-    ).bind(email, row.first, row.last, row.phone, row.org, row.tier, row.amount, row.wall, row.skills, row.notes, row.created_at).run();
+      `INSERT INTO members (email, first, last, phone, org, tier, amount, wall, skills, notes, community, status, created_at, sheet_status)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, 'pending')`
+    ).bind(email, row.first, row.last, row.phone, row.org, row.tier, row.amount, row.wall, row.skills, row.notes, row.community, status, row.created_at).run();
   }
 
   // Founding members also go on the email list.
@@ -239,11 +307,11 @@ async function handleJoin(request, env, ctx) {
   ).bind(email, first, row.skills, row.created_at).run();
 
   ctx.waitUntil((async () => {
-    await sendMemberToSheet(env, { ...row, status: 'signed up', updated: Boolean(existing) });
+    await sendMemberToSheet(env, { ...row, status, updated: Boolean(existing) });
     if (listed.meta && listed.meta.changes > 0) await sendToSheet(env, listRow);
   })());
 
-  return json({ ...(await foundingStats(env)), updated: Boolean(existing) });
+  return json({ ...(await foundingStats(env)), updated: Boolean(existing), waitlist: status === 'waitlist', tier: level });
 }
 
 async function postToSheet(env, payload) {
@@ -265,7 +333,7 @@ async function postToSheet(env, payload) {
 }
 
 async function sendMemberToSheet(env, row) {
-  const status = await postToSheet(env, { kind: 'member', ...row });
+  const status = await postToSheet(env, { kind: 'member', ...row, tier_name: tierName(row.tier), waitlist: row.status === 'waitlist' ? 'yes' : '' });
   await env.DB.prepare('UPDATE members SET sheet_status = ?1 WHERE email = ?2').bind(status, row.email).run();
   return status;
 }
@@ -304,6 +372,25 @@ async function handleAdmin(request, env, ctx, url, path) {
       if (Number.isInteger(id) && STATUSES.includes(st)) await env.DB.prepare('UPDATE members SET status = ?1 WHERE id = ?2').bind(st, id).run();
       return redirect('/admin?msg=updated#members');
     }
+    if (path === '/admin/member-add') {
+      // For people who joined offline. Same rules as the site, but the crew picks the status.
+      const email = clean(form.get('email'), 254).toLowerCase();
+      const level = tierKey(clean(form.get('tier'), 20));
+      const st = String(form.get('status') || 'signed up');
+      const amount = Math.round(Number(form.get('amount')));
+      const first = clean(form.get('first'), 80), last = clean(form.get('last'), 80);
+      if (!EMAIL_RE.test(email) || !TIERS[level] || !STATUSES.includes(st) || !(amount >= 0 && amount <= 10000) || !first) {
+        return redirect('/admin?msg=add-failed#members');
+      }
+      const r = await env.DB.prepare(
+        `INSERT INTO members (email, first, last, phone, org, tier, amount, notes, community, status, created_at, sheet_status)
+         VALUES (?1, ?2, ?3, ?4, '', ?5, ?6, 'Added by hand', ?7, ?8, ?9, 'pending') ON CONFLICT(email) DO NOTHING`
+      ).bind(email, first, last, clean(form.get('phone'), 40), level, amount, form.get('community') ? 'yes' : '', st, new Date().toISOString()).run();
+      if (!(r.meta && r.meta.changes > 0)) return redirect('/admin?msg=add-exists#members');
+      const added = await env.DB.prepare('SELECT * FROM members WHERE email = ?1').bind(email).first();
+      ctx.waitUntil(sendMemberToSheet(env, added));
+      return redirect('/admin?msg=added#members');
+    }
     if (path === '/admin/member-delete') {
       const id = Number(form.get('id'));
       if (Number.isInteger(id)) await env.DB.prepare('DELETE FROM members WHERE id = ?1').bind(id).run();
@@ -319,7 +406,7 @@ async function handleAdmin(request, env, ctx, url, path) {
         "SELECT * FROM members WHERE sheet_status IS NULL OR sheet_status != 'sent' ORDER BY id LIMIT 40"
       ).all();
       for (const m of mem.results) {
-        if ((await sendMemberToSheet(env, { ...m, tier_name: (TIERS[m.tier] || {}).name || m.tier })) === 'sent') sent++;
+        if ((await sendMemberToSheet(env, m)) === 'sent') sent++;
       }
       results.push(...mem.results);
       return redirect('/admin?msg=resent-' + sent + '-of-' + results.length);
@@ -329,11 +416,11 @@ async function handleAdmin(request, env, ctx, url, path) {
 
   if (path === '/admin/members.csv') {
     const { results } = await env.DB.prepare('SELECT * FROM members ORDER BY id').all();
-    const header = ['signed_up', 'first', 'last', 'email', 'phone', 'level', 'monthly', 'status', 'founders_wall', 'organization', 'skills', 'notes'];
+    const header = ['signed_up', 'first', 'last', 'email', 'phone', 'level', 'monthly', 'status', 'waitlist', 'community_rate', 'founders_wall', 'organization', 'skills', 'notes'];
     const lines = [header.join(',')].concat(results.map((r) =>
-      [r.created_at, r.first, r.last, r.email, r.phone, (TIERS[r.tier] || {}).name || r.tier, r.amount, r.status, r.wall, r.org, r.skills, r.notes].map(csvCell).join(',')));
+      [r.created_at, r.first, r.last, r.email, r.phone, tierName(r.tier), r.amount, r.status, r.status === 'waitlist' ? 'yes' : '', r.community, r.wall, r.org, r.skills, r.notes].map(csvCell).join(',')));
     return new Response(lines.join('\r\n') + '\r\n', {
-      headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="suckafree-founding-members.csv"', 'Cache-Control': 'no-store' },
+      headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="suckafree-members.csv"', 'Cache-Control': 'no-store' },
     });
   }
 
@@ -359,7 +446,7 @@ async function handleAdmin(request, env, ctx, url, path) {
   const waiting = results.filter((r) => r.sheet_status !== 'sent').length;
   const sheetReady = Boolean(env.SHEET_WEBHOOK_URL && env.SHEET_SECRET);
   const mem = (await env.DB.prepare('SELECT * FROM members ORDER BY id DESC').all()).results;
-  const live = mem.filter((m) => m.status !== 'cancelled');
+  const live = mem.filter((m) => m.status !== 'cancelled' && m.status !== 'waitlist');
   const pledged = live.reduce((t, m) => t + (m.amount || 0), 0);
   const paying = live.filter((m) => m.status === 'paying');
   const payingSum = paying.reduce((t, m) => t + (m.amount || 0), 0);
@@ -368,7 +455,12 @@ async function handleAdmin(request, env, ctx, url, path) {
   const artistSum = artists.reduce((t, m) => t + (m.amount || 0), 0);
   const memWaiting = mem.filter((m) => m.sheet_status !== 'sent').length;
   const msg = url.searchParams.get('msg') || '';
-  const note = msg === 'updated' ? 'Updated.' : msg === 'deleted' ? 'Removed.'
+  const spots = await spotStats(env);
+  const SPOT_NAMES = { openstudio: 'Open Studio', keyholder: 'Keyholder', worktrade: 'Work trade', studio_shared: 'Shared studios', studio_private: 'Private studios', music_room: 'Music room shares' };
+  const spotRows = Object.entries(spots).map(([k, v]) => `<tr><td>${SPOT_NAMES[k]}</td><td class="num">${v.taken}</td><td class="num">${v.cap == null ? '–' : v.cap}</td><td class="num">${v.open == null ? 'no cap set' : v.open}</td><td class="num">${SPOTS[k].tiers ? v.waitlist : '–'}</td></tr>`).join('');
+  const levelOpts = Object.entries(TIERS).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join('');
+  const note = msg === 'updated' ? 'Updated.' : msg === 'deleted' ? 'Removed.' : msg === 'added' ? 'Added.'
+    : msg === 'add-failed' ? 'Could not add: check the email, level and monthly amount.' : msg === 'add-exists' ? 'That email is already in the list. Change their level or status in the table instead.'
     : msg.startsWith('resent-') ? 'Sent ' + msg.split('-')[1] + ' of ' + msg.split('-')[3] + ' to the sheet.' : '';
 
   const rows = results.map((r) => `<tr>
@@ -386,7 +478,7 @@ async function handleAdmin(request, env, ctx, url, path) {
       <td>${esc(fmtDate(m.created_at))}</td>
       <td>${esc(m.first + ' ' + m.last)}${m.org ? '<br><small>' + esc(m.org) + '</small>' : ''}</td>
       <td><a href="mailto:${esc(m.email)}">${esc(m.email)}</a>${m.phone ? '<br><small>' + esc(m.phone) + '</small>' : ''}</td>
-      <td>${esc((TIERS[m.tier] || {}).name || m.tier)}</td>
+      <td>${esc(tierName(m.tier))}${m.community ? '<br><small>community rate</small>' : ''}</td>
       <td class="num">$${m.amount}</td>
       <td><form method="post" action="/admin/member-status"><input type="hidden" name="id" value="${m.id}">
         <select name="status" onchange="this.form.submit()">${STATUSES.map((st) => `<option${st === m.status ? ' selected' : ''}>${st}</option>`).join('')}</select>
@@ -398,15 +490,34 @@ async function handleAdmin(request, env, ctx, url, path) {
     </tr>`).join('');
 
   return page('Members and sign-ups', `
-    <h2 id="members">Founding supporters and artist members</h2>
+    <h2 id="spots">Spots</h2>
+    <div class="scroll"><table class="spots">
+      <thead><tr><th>Offering</th><th>Taken</th><th>Cap</th><th>Open</th><th>Waitlist</th></tr></thead>
+      <tbody>${spotRows}</tbody></table></div>
+    <p class="hint">Caps and the studio and music room numbers are Cloudflare variables (see the README). Member spots count people below marked <b>signed up</b> or <b>paying</b>, plus any offsets.</p>
+    <h2 id="members">Starters and members</h2>
+    ${note && /^(added|add-)/.test(msg) ? `<p class="note">${esc(note)}</p>` : ''}
     <div class="bar">
-      <p class="big">Founding supporters: $${stats.monthly.toLocaleString('en-US')} of $${stats.goal_monthly.toLocaleString('en-US')}/month from ${stats.count} people<br>Artist members: ${artists.length} ($${artistSum.toLocaleString('en-US')}/month) · Paying so far: ${paying.length} ($${payingSum.toLocaleString('en-US')}/month)</p>
+      <p class="big">Starters: $${stats.monthly.toLocaleString('en-US')} of $${stats.goal_monthly.toLocaleString('en-US')}/month from ${stats.count} people<br>Members: ${artists.length} ($${artistSum.toLocaleString('en-US')}/month) · Paying so far: ${paying.length} ($${payingSum.toLocaleString('en-US')}/month)</p>
       <div class="actions"><a class="btn" href="/admin/members.csv">Download members CSV</a></div>
     </div>
-    <p class="hint">Set someone to <b>paying</b> once their monthly payment is set up. <b>Cancelled</b> takes them off the count on the site.</p>
+    <p class="hint">Set someone to <b>paying</b> once their monthly payment is set up. <b>Cancelled</b> takes them off the count on the site. <b>Waitlist</b> means they signed up when the level was full: switch them to <b>signed up</b> when a spot opens.</p>
+    <details class="add"><summary>Add a member by hand</summary>
+      <form method="post" action="/admin/member-add" class="addform">
+        <label>First name<input name="first" required maxlength="80"></label>
+        <label>Last name<input name="last" maxlength="80"></label>
+        <label>Email<input name="email" type="email" required maxlength="254"></label>
+        <label>Phone<input name="phone" maxlength="40"></label>
+        <label>Level<select name="tier">${levelOpts}</select></label>
+        <label>Monthly ($)<input name="amount" type="number" min="0" max="10000" required></label>
+        <label>Status<select name="status">${STATUSES.map((st) => `<option${st === 'paying' ? ' selected' : ''}>${st}</option>`).join('')}</select></label>
+        <label class="check"><input type="checkbox" name="community"> Community rate</label>
+        <button class="btn" type="submit">Add</button>
+      </form>
+    </details>
     ${mem.length ? `<div class="scroll"><table>
       <thead><tr><th>Joined</th><th>Name</th><th>Contact</th><th>Level</th><th>Monthly</th><th>Status</th><th>Founders wall</th><th>Skills / notes</th><th>Sheet</th><th></th></tr></thead>
-      <tbody>${memRows}</tbody></table></div>` : '<p>No founding members yet.</p>'}
+      <tbody>${memRows}</tbody></table></div>` : '<p>No Starters or members yet.</p>'}
     <h2 id="list">Email list</h2>
     <div class="bar">
       <p class="big">${total} ${total === 1 ? 'person' : 'people'} on the list · ${members} interested in membership</p>
@@ -415,7 +526,7 @@ async function handleAdmin(request, env, ctx, url, path) {
         ${sheetReady && (waiting + memWaiting) ? `<form method="post" action="/admin/resend"><button class="btn" type="submit">Send ${waiting + memWaiting} missing to the sheet</button></form>` : ''}
       </div>
     </div>
-    ${note ? `<p class="note">${esc(note)}</p>` : ''}
+    ${note && !/^(added|add-)/.test(msg) ? `<p class="note">${esc(note)}</p>` : ''}
     ${sheetReady ? '' : '<p class="note">The Google Sheet copy is not set up yet. Sign-ups are still saved here.</p>'}
     ${results.length ? `<div class="scroll"><table>
       <thead><tr><th>Signed up</th><th>Email</th><th>Name</th><th>Member?</th><th>Skills</th><th>From</th><th>Sheet</th><th></th></tr></thead>
@@ -511,6 +622,11 @@ small{font-size:.85rem;opacity:.8}
 select{font:inherit;font-size:.9rem;padding:4px 6px;border:1px solid var(--ink);background:#fff}
 .x{font:inherit;font-size:.85rem;background:none;border:1px solid var(--ink);padding:4px 8px;cursor:pointer}
 a{color:inherit}
+details.add summary{cursor:pointer;font-weight:700}
+.addform{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px;align-items:end;margin-top:12px}
+.addform label{display:grid;gap:4px;font-size:.85rem;font-weight:700}
+.addform label.check{display:flex;align-items:center;gap:8px}
+.addform input:not([type=checkbox]),.addform select{font:inherit;font-weight:400;font-size:.95rem;padding:6px 8px;border:1px solid var(--ink);background:#fff}
 </style></head>
 <body><header><a href="/">Sucka Free</a><span>Admin</span></header>
 <main><h1>${esc(title)}</h1>${body}</main></body></html>`, {
