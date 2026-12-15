@@ -106,7 +106,24 @@ const GIFTS_SCHEMA = `CREATE TABLE IF NOT EXISTS gifts (
   hidden TEXT,
   created_at TEXT NOT NULL
 )`;
-const GIFT_HOW = ['SOMArts online', 'Check', 'Cash', 'Other'];
+const GIFT_HOW = ['SOMArts online', 'Online form', 'Payment processor', 'Check', 'Cash', 'Other'];
+const LATER_GIFT_COLUMNS = ['status', 'ref'];
+// status: 'pending' = someone filled in the give form but the money hasn't
+// arrived; anything else (blank or 'received') counts and can go on the wall.
+const COUNTS = "COALESCE(status, '') != 'pending'";
+
+// The name that goes on the wall, from how the giver asked to be listed.
+function listedAs(name, list, custom) {
+  const parts = String(name || '').split(/\s+/).filter(Boolean);
+  if (list === 'anon') return 'Anonymous';
+  if (list === 'initial') return parts.length > 1 ? parts[0] + ' ' + parts[parts.length - 1][0].toUpperCase() + '.' : parts[0] || '';
+  if (list === 'custom') return clean(custom, 80);
+  return clean(name, 80);
+}
+
+function todayPacific() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
 
 let schemaReady = null;
 function ensureSchema(env) {
@@ -115,6 +132,10 @@ function ensureSchema(env) {
       await env.DB.prepare(SCHEMA).run();
       await env.DB.prepare(MEMBERS_SCHEMA).run();
       await env.DB.prepare(GIFTS_SCHEMA).run();
+      const gcols = new Set((await env.DB.prepare('PRAGMA table_info(gifts)').all()).results.map((c) => c.name));
+      for (const col of LATER_GIFT_COLUMNS) {
+        if (!gcols.has(col)) await env.DB.prepare(`ALTER TABLE gifts ADD COLUMN ${col} TEXT`).run();
+      }
       const { results } = await env.DB.prepare('PRAGMA table_info(signups)').all();
       const have = new Set(results.map((c) => c.name));
       for (const col of LATER_COLUMNS) {
@@ -149,6 +170,16 @@ export default {
       if (path === '/api/founding') {
         await ensureSchema(env);
         return json(await foundingStats(env), 200, { 'Cache-Control': 'public, max-age=30' });
+      }
+      if (path === '/api/give') {
+        if (request.method !== 'POST') return json({ ok: false, error: 'use POST' }, 405, { Allow: 'POST' });
+        await ensureSchema(env);
+        return await handleGive(request, env);
+      }
+      if (path === '/api/gift-received') {
+        if (request.method !== 'POST') return json({ ok: false, error: 'use POST' }, 405, { Allow: 'POST' });
+        await ensureSchema(env);
+        return await handleGiftReceived(request, env);
       }
       if (path === '/api/campaign') {
         await ensureSchema(env);
@@ -254,17 +285,77 @@ async function foundingCount(env) {
 // list entirely. CAMPAIGN_GOAL (whole dollars) turns on the progress bar. CAMPAIGN_END (YYYY-MM-DD) adds a days-left
 // count. CAMPAIGN_GIVE_URL is the SOMArts giving page, once there is one.
 
+// The give form. Saves the gift as pending, with how the giver wants to be
+// listed; it counts once the money arrives (the crew marks it received in
+// /admin, or a payment processor calls /api/gift-received).
+async function handleGive(request, env) {
+  if (!sameOrigin(request)) return json({ ok: false, error: 'bad origin' }, 403);
+  let d;
+  try { d = await request.json(); } catch { return json({ ok: false, error: 'bad request' }, 400); }
+  if (clean(d.website, 200)) return json({ ok: true, listed_as: '' });
+  const email = clean(d.email, 254).toLowerCase();
+  const name = clean(d.name, 80);
+  const amount = Math.round(Number(d.amount));
+  const list = ['name', 'initial', 'anon', 'custom'].includes(d.list) ? d.list : 'name';
+  const listed = listedAs(name, list, d.custom);
+  if (!EMAIL_RE.test(email)) return json({ ok: false, error: 'invalid email' }, 400);
+  if (!name) return json({ ok: false, error: 'name needed' }, 400);
+  if (!(amount >= 1 && amount <= 100000)) return json({ ok: false, error: 'invalid amount' }, 400);
+  if (!listed) return json({ ok: false, error: 'listing needed' }, 400);
+  const waiting = await env.DB.prepare("SELECT COUNT(*) AS n FROM gifts WHERE status = 'pending' AND email = ?1").bind(email).first();
+  if (waiting.n >= 5) return json({ ok: false, error: 'too many' }, 429);
+  await env.DB.prepare(
+    `INSERT INTO gifts (given_on, name, email, amount, listed_as, show_amount, message, how, notes, hidden, created_at, status)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'Online form', '', '', ?8, 'pending')`
+  ).bind(todayPacific(), name, email, amount, listed, d.show_amount === false ? 'no' : 'yes', clean(d.message, 200), new Date().toISOString()).run();
+  return json({ ok: true, listed_as: listed });
+}
+
+// Mock hook for a payment processor: it tells us a payment went through.
+// Turned off unless GIFT_WEBHOOK_SECRET is set; the caller sends it as
+// "Authorization: Bearer <secret>". Body: {"amount": 50, "email": "...",
+// "name": "...", "ref": "processor id"}. Matches the newest pending gift with
+// that email and amount; otherwise adds the gift as Anonymous.
+async function handleGiftReceived(request, env) {
+  const secret = String(env.GIFT_WEBHOOK_SECRET || '');
+  if (!secret) return json({ ok: false, error: 'not set up' }, 404);
+  const given = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([crypto.subtle.digest('SHA-256', enc.encode(given)), crypto.subtle.digest('SHA-256', enc.encode(secret))]);
+  if (!crypto.subtle.timingSafeEqual(a, b)) return json({ ok: false, error: 'unauthorized' }, 401);
+  let d;
+  try { d = await request.json(); } catch { return json({ ok: false, error: 'bad request' }, 400); }
+  const amount = Math.round(Number(d.amount));
+  const email = clean(d.email, 254).toLowerCase();
+  const ref = clean(d.ref, 120);
+  if (!(amount >= 1 && amount <= 10000000)) return json({ ok: false, error: 'invalid amount' }, 400);
+  if (ref) {
+    const dup = await env.DB.prepare('SELECT id FROM gifts WHERE ref = ?1').bind(ref).first();
+    if (dup) return json({ ok: true, matched: true, duplicate: true, id: dup.id });
+  }
+  const pending = email ? await env.DB.prepare("SELECT id FROM gifts WHERE status = 'pending' AND email = ?1 AND amount = ?2 ORDER BY id DESC LIMIT 1").bind(email, amount).first() : null;
+  if (pending) {
+    await env.DB.prepare("UPDATE gifts SET status = 'received', ref = ?2, how = 'Payment processor', given_on = ?3 WHERE id = ?1").bind(pending.id, ref, todayPacific()).run();
+    return json({ ok: true, matched: true, id: pending.id });
+  }
+  const r = await env.DB.prepare(
+    `INSERT INTO gifts (given_on, name, email, amount, listed_as, show_amount, message, how, notes, hidden, created_at, status, ref)
+     VALUES (?1, ?2, ?3, ?4, 'Anonymous', 'yes', '', 'Payment processor', 'No give form found, so listed as Anonymous', '', ?5, 'received', ?6)`
+  ).bind(todayPacific(), clean(d.name, 80), email, amount, new Date().toISOString(), ref).run();
+  return json({ ok: true, matched: false, id: r.meta && r.meta.last_row_id });
+}
+
 async function campaignStats(env) {
   const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM signups WHERE source LIKE '%art-gym%'").first();
-  const g = await env.DB.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS total FROM gifts').first();
+  const g = await env.DB.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS total FROM gifts WHERE ${COUNTS}`).first();
   const shown = (row) => ({
     name: row.listed_as,
     amount: row.show_amount === 'no' ? null : row.amount,
     message: row.message || '',
     date: row.given_on,
   });
-  const recent = (await env.DB.prepare("SELECT * FROM gifts WHERE hidden IS NULL OR hidden != 'yes' ORDER BY given_on DESC, id DESC LIMIT 24").all()).results.map(shown);
-  const top = (await env.DB.prepare("SELECT * FROM gifts WHERE (hidden IS NULL OR hidden != 'yes') AND (show_amount IS NULL OR show_amount != 'no') ORDER BY amount DESC, given_on LIMIT 3").all()).results.map(shown);
+  const recent = (await env.DB.prepare(`SELECT * FROM gifts WHERE ${COUNTS} AND (hidden IS NULL OR hidden != 'yes') ORDER BY given_on DESC, id DESC LIMIT 24`).all()).results.map(shown);
+  const top = (await env.DB.prepare(`SELECT * FROM gifts WHERE ${COUNTS} AND (hidden IS NULL OR hidden != 'yes') AND (show_amount IS NULL OR show_amount != 'no') ORDER BY amount DESC, given_on LIMIT 3`).all()).results.map(shown);
   const goal = whole(env.CAMPAIGN_GOAL) || null;
   const end = /^\d{4}-\d{2}-\d{2}$/.test(String(env.CAMPAIGN_END || '').trim()) ? String(env.CAMPAIGN_END).trim() : null;
   const give = String(env.CAMPAIGN_GIVE_URL || '').trim();
@@ -461,19 +552,20 @@ async function handleAdmin(request, env, ctx, url, path) {
       const name = clean(form.get('name'), 80);
       const given = /^\d{4}-\d{2}-\d{2}$/.test(String(form.get('given_on') || '')) ? String(form.get('given_on')) : new Date().toISOString().slice(0, 10);
       const list = String(form.get('list') || 'name');
-      const parts = name.split(/\s+/).filter(Boolean);
-      const listed = list === 'anon' ? 'Anonymous'
-        : list === 'initial' ? (parts.length > 1 ? parts[0] + ' ' + parts[parts.length - 1][0].toUpperCase() + '.' : parts[0] || '')
-        : list === 'custom' ? clean(form.get('custom'), 80)
-        : name;
+      const listed = listedAs(name, list, form.get('custom'));
       const how = GIFT_HOW.includes(String(form.get('how'))) ? String(form.get('how')) : 'Other';
       if (!(amount >= 1 && amount <= 10000000) || !listed) return redirect('/admin?msg=gift-failed#gifts');
       await env.DB.prepare(
-        `INSERT INTO gifts (given_on, name, email, amount, listed_as, show_amount, message, how, notes, hidden, created_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, '', ?10)`
+        `INSERT INTO gifts (given_on, name, email, amount, listed_as, show_amount, message, how, notes, hidden, created_at, status)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, '', ?10, 'received')`
       ).bind(given, name, clean(form.get('email'), 254).toLowerCase(), amount, listed, form.get('show_amount') ? 'yes' : 'no',
         clean(form.get('message'), 200), how, clean(form.get('notes'), 300), new Date().toISOString()).run();
       return redirect('/admin?msg=gift-added#gifts');
+    }
+    if (path === '/admin/gift-received') {
+      const id = Number(form.get('id'));
+      if (Number.isInteger(id)) await env.DB.prepare("UPDATE gifts SET status = 'received' WHERE id = ?1").bind(id).run();
+      return redirect('/admin?msg=gift-received#gifts');
     }
     if (path === '/admin/gift-hide') {
       const id = Number(form.get('id'));
@@ -515,9 +607,9 @@ async function handleAdmin(request, env, ctx, url, path) {
 
   if (path === '/admin/gifts.csv') {
     const { results } = await env.DB.prepare('SELECT * FROM gifts ORDER BY given_on, id').all();
-    const header = ['given_on', 'name', 'email', 'amount', 'listed_as', 'amount_shown', 'message', 'how', 'on_wall', 'notes'];
+    const header = ['given_on', 'name', 'email', 'amount', 'status', 'listed_as', 'amount_shown', 'message', 'how', 'on_wall', 'ref', 'notes'];
     const lines = [header.join(',')].concat(results.map((r) =>
-      [r.given_on, r.name, r.email, r.amount, r.listed_as, r.show_amount === 'no' ? 'no' : 'yes', r.message, r.how, r.hidden === 'yes' ? 'no' : 'yes', r.notes].map(csvCell).join(',')));
+      [r.given_on, r.name, r.email, r.amount, r.status === 'pending' ? 'waiting for payment' : 'received', r.listed_as, r.show_amount === 'no' ? 'no' : 'yes', r.message, r.how, r.hidden === 'yes' ? 'no' : 'yes', r.ref, r.notes].map(csvCell).join(',')));
     return new Response(lines.join('\r\n') + '\r\n', {
       headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="suckafree-gifts.csv"', 'Cache-Control': 'no-store' },
     });
@@ -555,7 +647,17 @@ async function handleAdmin(request, env, ctx, url, path) {
   const memWaiting = mem.filter((m) => m.sheet_status !== 'sent').length;
   const msg = url.searchParams.get('msg') || '';
   const spots = await spotStats(env);
-  const gifts = (await env.DB.prepare('SELECT * FROM gifts ORDER BY given_on DESC, id DESC').all()).results;
+  const allGifts = (await env.DB.prepare('SELECT * FROM gifts ORDER BY given_on DESC, id DESC').all()).results;
+  const pendingGifts = allGifts.filter((g) => g.status === 'pending');
+  const gifts = allGifts.filter((g) => g.status !== 'pending');
+  const pendingRows = pendingGifts.map((g) => `<tr>
+      <td>${esc(g.given_on)}</td>
+      <td>${esc(g.name || '')}${g.email ? '<br><small><a href="mailto:${esc(g.email)}">' + esc(g.email) + '</a></small>' : ''}</td>
+      <td class="num">$${Number(g.amount).toLocaleString('en-US')}</td>
+      <td><b>${esc(g.listed_as)}</b>${g.show_amount === 'no' ? '<br><small>amount hidden</small>' : ''}${g.message ? '<br><small>“' + esc(g.message) + '”</small>' : ''}</td>
+      <td><form method="post" action="/admin/gift-received"><input type="hidden" name="id" value="${g.id}"><button class="x" type="submit">Mark received</button></form></td>
+      <td><form method="post" action="/admin/gift-delete" onsubmit="return confirm('Delete this gift?')"><input type="hidden" name="id" value="${g.id}"><button class="x" type="submit">Delete</button></form></td>
+    </tr>`).join('');
   const camp = await campaignStats(env);
   const today = new Date().toISOString().slice(0, 10);
   const giftRows = gifts.map((g) => `<tr class="${g.hidden === 'yes' ? 'off' : ''}">
@@ -571,7 +673,7 @@ async function handleAdmin(request, env, ctx, url, path) {
   const spotRows = Object.entries(spots).map(([k, v]) => `<tr><td>${SPOT_NAMES[k]}</td><td class="num">${v.taken}</td><td class="num">${v.cap == null ? '–' : v.cap}</td><td class="num">${v.open == null ? 'no cap set' : v.open}</td><td class="num">${SPOTS[k].tiers ? v.waitlist : '–'}</td></tr>`).join('');
   const levelOpts = Object.entries(TIERS).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join('');
   const note = msg === 'updated' ? 'Updated.' : msg === 'deleted' ? 'Removed.' : msg === 'added' ? 'Added.'
-    : msg === 'gift-added' ? 'Gift added.' : msg === 'gift-failed' ? 'Could not add the gift: check the amount and how they want to be listed.'
+    : msg === 'gift-received' ? 'Marked received. It now counts and shows on the wall.' : msg === 'gift-added' ? 'Gift added.' : msg === 'gift-failed' ? 'Could not add the gift: check the amount and how they want to be listed.'
     : msg === 'add-failed' ? 'Could not add: check the email, level and monthly amount.' : msg === 'add-exists' ? 'That email is already in the list. Change their level or status in the table instead.'
     : msg.startsWith('resent-') ? 'Sent ' + msg.split('-')[1] + ' of ' + msg.split('-')[3] + ' to the sheet.' : '';
 
@@ -609,7 +711,12 @@ async function handleAdmin(request, env, ctx, url, path) {
       <div class="actions"><a class="btn" href="/admin/gifts.csv">Download gifts CSV</a></div>
     </div>
     <p class="hint">Add each one-time gift as it comes in (SOMArts reports, checks, cash). The site shows the total and a wall of givers. Ask each giver how they want to be listed. Name and email stay private here; only <b>listed as</b>, the amount (unless hidden) and their message go on the site.${whole(env.CAMPAIGN_RAISED) ? ' The total includes $' + whole(env.CAMPAIGN_RAISED).toLocaleString('en-US') + ' from CAMPAIGN_RAISED.' : ''}</p>
-    <details class="add"${gifts.length ? '' : ' open'}><summary>Add a gift</summary>
+    ${pendingGifts.length ? `<h3>Waiting for payment (${pendingGifts.length})</h3>
+    <p class="hint">People who filled in the give form on the site. They don't count yet. When their money shows up in the SOMArts report, press <b>Mark received</b>. If payment never comes, delete it.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Date</th><th>Giver (private)</th><th>Amount</th><th>Wants to be listed as</th><th></th><th></th></tr></thead>
+      <tbody>${pendingRows}</tbody></table></div>` : ''}
+    <details class="add"${allGifts.length ? '' : ' open'}><summary>Add a gift by hand</summary>
       <form method="post" action="/admin/gift-add" class="addform">
         <label>Date<input name="given_on" type="date" value="${today}" required></label>
         <label>Giver's name<input name="name" maxlength="80" placeholder="Private"></label>

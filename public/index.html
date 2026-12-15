@@ -652,6 +652,19 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
 .wall-meta{font-size:.875rem}
 .wall-meta b{font-family:var(--narrow);font-stretch:66%;font-weight:800;font-size:1.3rem;margin-right:6px}
 .wall-msg{margin:4px 0 0;font-size:.95rem;font-style:italic}
+.give-dlg .more-head{position:relative}
+.give-form{gap:18px}
+.give-amounts{border:0;margin:0;padding:0;display:grid;gap:10px}
+.give-amounts legend,.give-list legend{padding:0;margin-bottom:8px;font-family:var(--narrow);font-stretch:72%;font-weight:700;text-transform:uppercase;font-size:1.05rem}
+.give-other{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.95rem}
+.give-dollar{display:inline-flex;align-items:center;gap:4px;font-family:var(--narrow);font-weight:800;font-size:1.4rem}
+.give-dollar input{width:8ch;font-size:1.2rem}
+.give-list{border:0;margin:0;padding:0;display:grid;gap:8px}
+.give-list input[type=text]{margin-top:2px}
+.give-list .check input,.give-form>.fields>.check input{flex:none}
+.give-preview{display:grid;gap:8px;border-top:2px dashed var(--ink);padding-top:14px}
+.give-preview .wall{grid-template-columns:minmax(0,300px)}
+.give-done h3{font-size:clamp(1.8rem,3vw,2.4rem)}
 .gifts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,20px);align-items:stretch}
 @media (max-width:1000px){.gifts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.gifts{grid-template-columns:1fr}}
@@ -850,11 +863,11 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
       <div class="head"><h2>Ways to give</h2><span class="cap" style="font-size:1.3rem">Givers become the first members</span></div>
       <div class="gifts">
         <div class="block b-cream"><p class="gift-amt">Any</p><h3>Founder</h3><p>Your name on the founders wall, campaign updates and an invite to the founders party.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate">Give any amount</a></div>
-        <div class="block b-cream"><p class="gift-amt">$25</p><h3>Day pass</h3><p>A day pass for when the doors open.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate">Give $25</a></div>
-        <div class="block b-cream"><p class="gift-amt">$75</p><h3>First month</h3><p>A month of Open Studio, and first in line for a spot.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate">Give $75</a></div>
-        <div class="block b-cream"><p class="gift-amt">$100</p><h3>Print</h3><p>All of that, plus a screen-printed thank-you print from the Print Lab.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate">Give $100</a></div>
-        <div class="block b-lav"><p class="gift-amt">$250</p><h3>Founding keyholder</h3><p>A month with your own key, and first pick of the 15 keyholder spots.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate">Give $250</a></div>
-        <div class="block b-lav"><p class="gift-amt">$500</p><h3>Print party</h3><p>A private open print session for you and three friends.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate">Give $500</a></div>
+        <div class="block b-cream"><p class="gift-amt">$25</p><h3>Day pass</h3><p>A day pass for when the doors open.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate" data-give="25">Give $25</a></div>
+        <div class="block b-cream"><p class="gift-amt">$75</p><h3>First month</h3><p>A month of Open Studio, and first in line for a spot.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate" data-give="75">Give $75</a></div>
+        <div class="block b-cream"><p class="gift-amt">$100</p><h3>Print</h3><p>All of that, plus a screen-printed thank-you print from the Print Lab.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate" data-give="100">Give $100</a></div>
+        <div class="block b-lav"><p class="gift-amt">$250</p><h3>Founding keyholder</h3><p>A month with your own key, and first pick of the 15 keyholder spots.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate" data-give="250">Give $250</a></div>
+        <div class="block b-lav"><p class="gift-amt">$500</p><h3>Print party</h3><p>A private open print session for you and three friends.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate" data-give="500">Give $500</a></div>
         <div class="block b-mustard gift-lead"><p class="gift-amt">Lead gifts</p><h3>Sponsor a space</h3><p>Put your name on the print studio, the music room, the open studio or the living room, or carry a season of open hours. For people, businesses and foundations ready to go big.</p><a class="btn btn--sm" href="#contact" data-topic="sponsor">Let’s talk</a></div>
       </div>
       <p class="fine">Every level also gets the founding perks: seasonal snail mail art, 15% off, early invites, a vote each season and first in line. Gifts go through SOMArts, our fiscal sponsor. When a gift comes with a perk, the tax-deductible part is the gift minus the perk’s value.</p>
@@ -1745,6 +1758,7 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
   document.addEventListener('click', function(e){
     var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
     if (!a) return;
+    if (a.classList.contains('give-link') && document.getElementById('give-dlg')) return; // the give form opens instead
     var name = a.getAttribute('href').slice(1);
     if (names.indexOf(name) === -1) return;
     e.preventDefault();
@@ -1843,10 +1857,7 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
       return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8, 10));
     }
     function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-    function setGive(url){
-      if (!/^https:\/\//.test(url || '')) return;
-      document.querySelectorAll('.give-link').forEach(function(a){ a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.removeAttribute('data-topic'); });
-    }
+    function setGive(url){ if (/^https:\/\//.test(url || '')) window.SF_GIVE_URL = url; }
     function paint(c){
       if (typeof c.interested === 'number') {
         document.querySelectorAll('.camp-in').forEach(function(e){ e.textContent = c.interested ? c.interested.toLocaleString('en-US') : ''; });
@@ -2151,6 +2162,38 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
 </script>
 
 <dialog class="more" id="more" aria-labelledby="more-title"><div id="more-in"></div></dialog>
+<dialog class="more give-dlg" id="give-dlg" aria-labelledby="give-title">
+  <div class="more-head" style="--b:var(--lime)"><h2 id="give-title">Help open the doors</h2><p>Your gift goes through our fiscal sponsor, SOMArts. Tell us how you’d like to show up on the founders wall.</p><button class="more-x" type="button" aria-label="Close">×</button></div>
+  <form class="more-body give-form" id="give-form" novalidate>
+    <fieldset class="give-amounts"><legend>Amount</legend>
+      <div class="quick" id="give-quick"><button type="button" data-v="25">$25</button><button type="button" data-v="75">$75</button><button type="button" data-v="100">$100</button><button type="button" data-v="250">$250</button><button type="button" data-v="500">$500</button></div>
+      <label class="give-other" for="give-amount">Or another amount <span class="give-dollar">$<input type="number" id="give-amount" name="amount" min="1" max="100000" inputmode="numeric" required></span></label>
+    </fieldset>
+    <div class="fields">
+      <div class="fld"><label for="give-name">Your name</label><input type="text" id="give-name" name="name" autocomplete="name" required maxlength="80"></div>
+      <div class="fld"><label for="give-email">Email <i>(for your receipt)</i></label><input type="email" id="give-email" name="email" autocomplete="email" required maxlength="254"></div>
+      <fieldset class="fld full give-list"><legend>List me on the founders wall as</legend>
+        <label class="check"><input type="radio" name="list" value="name" checked> My name</label>
+        <label class="check"><input type="radio" name="list" value="initial"> First name and last initial</label>
+        <label class="check"><input type="radio" name="list" value="anon"> Anonymous</label>
+        <label class="check"><input type="radio" name="list" value="custom"> Something else</label>
+        <input type="text" id="give-custom" name="custom" maxlength="80" placeholder="The Lee family, Bayview Books…" hidden aria-label="How to list you">
+      </fieldset>
+      <label class="check full" for="give-show"><input type="checkbox" id="give-show" checked> Show my amount</label>
+      <div class="fld full"><label for="give-msg">A note for the wall <i>(optional)</i></label><input type="text" id="give-msg" name="message" maxlength="200" placeholder="For the print studio!"></div>
+      <div class="hp" aria-hidden="true"><label for="give-hp">Leave this empty</label><input type="text" id="give-hp" name="website" tabindex="-1" autocomplete="off"></div>
+    </div>
+    <div class="give-preview" aria-live="polite"><span class="cap">How you’ll show up</span><ul class="wall"><li><span class="wall-name" id="gp-name">Your name</span><span class="wall-meta"><b id="gp-amt"></b>today</span><p class="wall-msg" id="gp-msg" hidden></p></li></ul></div>
+    <div class="btn-row"><button class="btn btn--solid" type="submit" id="give-go">Continue</button></div>
+    <div class="status" id="give-status" role="status" hidden></div>
+  </form>
+  <div class="more-body give-done" id="give-done" hidden>
+    <h3 id="give-done-head">One more step</h3>
+    <p id="give-done-text"></p>
+    <div class="btn-row"><a class="btn btn--solid" id="give-pay" href="#" target="_blank" rel="noopener" hidden>Pay on SOMArts’ secure page</a><button class="btn" type="button" id="give-close">Done</button></div>
+  </div>
+</dialog>
+
 <script>
 (function(){
   var MORE = {
@@ -2215,6 +2258,81 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
     if (e.target.closest('a')) dlg.close();
   });
   dlg.addEventListener('close', function(){ if (opener) opener.focus({preventScroll:true}); });
+})();
+</script>
+
+<script>
+// ---- the give form: amount, how to be listed, then on to payment
+(function(){
+  var dlg = document.getElementById('give-dlg'); if (!dlg || !dlg.showModal) return;
+  var form = document.getElementById('give-form'), done = document.getElementById('give-done');
+  var amt = document.getElementById('give-amount'), quick = document.getElementById('give-quick');
+  var nameI = document.getElementById('give-name'), custom = document.getElementById('give-custom');
+  var show = document.getElementById('give-show'), msg = document.getElementById('give-msg');
+  var status = document.getElementById('give-status'), opener = null, busy = false;
+  function listChoice(){ var r = form.querySelector('input[name="list"]:checked'); return r ? r.value : 'name'; }
+  function listed(){
+    var n = nameI.value.trim(), parts = n.split(/\s+/).filter(Boolean), c = listChoice();
+    if (c === 'anon') return 'Anonymous';
+    if (c === 'initial') return parts.length > 1 ? parts[0] + ' ' + parts[parts.length - 1].charAt(0).toUpperCase() + '.' : (parts[0] || 'Your name');
+    if (c === 'custom') return custom.value.trim() || 'Your listing';
+    return n || 'Your name';
+  }
+  function money(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+  function preview(){
+    custom.hidden = listChoice() !== 'custom';
+    document.getElementById('gp-name').textContent = listed();
+    var a = Math.round(Number(amt.value));
+    document.getElementById('gp-amt').textContent = show.checked && a > 0 ? money(a) : '';
+    var m = document.getElementById('gp-msg'); m.hidden = !msg.value.trim(); m.textContent = '“' + msg.value.trim() + '”';
+    quick.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-v')) === a)); });
+  }
+  quick.addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; amt.value = b.getAttribute('data-v'); preview(); });
+  form.addEventListener('input', preview); form.addEventListener('change', preview);
+  function open(amount){
+    form.hidden = false; done.hidden = true; status.hidden = true;
+    if (amount) amt.value = amount;
+    preview(); dlg.showModal(); dlg.scrollTop = 0;
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('.give-link'); if (!a) return;
+    e.preventDefault(); opener = a; open(a.getAttribute('data-give') || '');
+  });
+  dlg.addEventListener('click', function(e){ if (e.target === dlg || e.target.closest('.more-x') || e.target.id === 'give-close') dlg.close(); });
+  dlg.addEventListener('close', function(){ if (opener) opener.focus({preventScroll:true}); });
+  form.addEventListener('submit', function(e){
+    e.preventDefault(); if (busy) return;
+    var a = Math.round(Number(amt.value)), email = document.getElementById('give-email').value.trim();
+    var problem = !(a >= 1) ? 'Pick an amount.' : !nameI.value.trim() ? 'Add your name. It stays private if you choose Anonymous.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? 'Check your email address.' : listChoice() === 'custom' && !custom.value.trim() ? 'Type how you’d like to be listed.' : '';
+    if (problem) { status.innerHTML = '<b>Almost</b><span></span>'; status.querySelector('span').textContent = problem; status.hidden = false; return; }
+    busy = true; document.getElementById('give-go').disabled = true;
+    fetch('/api/give', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
+      amount: a, name: nameI.value.trim(), email: email, list: listChoice(), custom: custom.value.trim(),
+      show_amount: show.checked, message: msg.value.trim(), website: document.getElementById('give-hp').value
+    })}).then(function(r){ return r.json().then(function(j){ return {ok: r.ok, body: j}; }); })
+      .then(function(res){
+        if (!res.ok || !res.body.ok) throw new Error(res.body && res.body.error || 'failed');
+        var url = window.SF_GIVE_URL, pay = document.getElementById('give-pay');
+        var who = res.body.listed_as || listed();
+        form.hidden = true; done.hidden = false;
+        if (url) {
+          document.getElementById('give-done-head').textContent = 'Last step: pay ' + money(a);
+          document.getElementById('give-done-text').textContent = 'Finish your gift on SOMArts’ secure page. Once it comes through, you’ll go up on the founders wall as “' + who + '”.';
+          pay.href = url; pay.hidden = false;
+        } else {
+          document.getElementById('give-done-head').textContent = 'Thank you, ' + (nameI.value.trim().split(/\s+/)[0] || 'friend');
+          document.getElementById('give-done-text').textContent = 'We saved your ' + money(a) + ' gift. Online payment isn’t connected yet, so the crew will email you a way to pay. Once it comes through, you’ll go up on the founders wall as “' + who + '”.';
+          pay.hidden = true;
+        }
+        dlg.scrollTop = 0;
+      })
+      .catch(function(err){
+        status.innerHTML = '<b>That did not go through</b><span></span>';
+        status.querySelector('span').textContent = err.message === 'too many' ? 'You already have a few gifts waiting. We’ll be in touch.' : 'Try again in a minute, or email suckafreecollective415@gmail.com.';
+        status.hidden = false;
+      })
+      .then(function(){ busy = false; document.getElementById('give-go').disabled = false; });
+  });
 })();
 </script>
 
