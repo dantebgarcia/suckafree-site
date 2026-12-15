@@ -98,7 +98,19 @@ What the site shows:
 - **Take off the wall:** a gift taken off still counts toward the total.
 - **Downloads:** `/admin/gifts.csv` has everything, private fields included.
 
-When the team picks a payment processor, its notifications can add rows to the same `gifts` table, so the page doesn't change.
+**The give form.** Every "Give" button opens a short form. The giver picks an amount, gives their name and email, chooses how to be listed (their name, first name and last initial, Anonymous, or something else), whether to show the amount, and an optional note. A live preview shows their card on the wall. The gift is saved as **waiting for payment** (`POST /api/give`) and doesn't count yet.
+- **With `CAMPAIGN_GIVE_URL` set:** the giver is sent to that page to pay.
+- **Without it:** the form says the crew will email a way to pay.
+
+On `/admin`, gifts waiting for payment are listed first. Press **Mark received** when the money shows up, or delete the gift if it never does.
+
+**Payment processor hook (mock).** `POST /api/gift-received` is off until `GIFT_WEBHOOK_SECRET` is set (a Cloudflare **Secret**).
+- **The call:** the processor sends `Authorization: Bearer <secret>` and JSON like `{"amount": 75, "email": "rosa@example.com", "name": "Rosa Martinez", "ref": "processor-payment-id"}`.
+- **A match:** it marks the newest waiting gift with that email and amount as received, keeping how they asked to be listed.
+- **No match:** it adds the gift as Anonymous.
+- **Repeats:** a `ref` it has already seen is ignored.
+
+Real processors each have their own payload and signature, so once the team picks one, it needs a small adapter in front of this.
 
 `GET /api/campaign` returns the count, the money and the public wall (`raised`, `givers`, `recent`, `top`; never names or emails). Set these in Cloudflare (type **Text**):
 
@@ -109,7 +121,8 @@ When the team picks a payment processor, its notifications can add rows to the s
 | `CAMPAIGN_RAISED` | blank | Dollars given that aren't entered as gifts (an older total, or gifts kept off the list entirely). Added to the total. |
 | `CAMPAIGN_GIVERS_OFFSET` | blank | Givers not entered as gifts, added to the giver count. |
 | `CAMPAIGN_END` | blank | Last day, `YYYY-MM-DD`. Adds a days-left count under the dollar bar. |
-| `CAMPAIGN_GIVE_URL` | blank | The SOMArts giving page (must start with `https://`). Blank means every give button opens the contact form with "donate" picked. |
+| `CAMPAIGN_GIVE_URL` | blank | The SOMArts (or processor) giving page, must start with `https://`. After the give form, people are sent here to pay. Blank: the form tells them the crew will email a way to pay. |
+| `GIFT_WEBHOOK_SECRET` | blank (Secret) | Turns on `/api/gift-received` for a payment processor. |
 
 ### Spots left
 
