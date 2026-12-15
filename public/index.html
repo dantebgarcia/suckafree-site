@@ -634,6 +634,24 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
 .class-list{list-style:none;margin:0;padding:0;display:grid;border-top:3px solid var(--ink)}
 .class-list li{display:grid;gap:2px;padding:14px 0;border-bottom:2px solid var(--ink)}
 .class-list b{font-family:var(--narrow);font-stretch:66%;font-weight:800;text-transform:uppercase;font-size:clamp(1.5rem,2.6vw,2rem);line-height:1}
+.camp-givers b{color:var(--lime)}
+.camp-recent{list-style:none;margin:0;padding:0;display:grid;border-top:2px solid rgba(255,250,240,.35)}
+.camp-recent:empty,.camp-recent:empty + .camp-all{display:none}
+.camp-recent li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:2px solid rgba(255,250,240,.35);font-size:.95rem}
+.camp-recent li b{font-family:var(--narrow);font-stretch:70%;font-weight:800;text-transform:uppercase;font-size:1.15rem}
+.camp-recent li span{opacity:.8;white-space:nowrap}
+.camp-all{color:var(--lime);font-family:var(--narrow);font-stretch:72%;font-weight:700;text-transform:uppercase;font-size:1.05rem;justify-self:start}
+.wall-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.wall-top-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.wall-top-list li{background:var(--mustard);border:2px solid var(--ink);padding:8px 12px 7px;font-size:.95rem}
+.wall-top-list b{font-family:var(--narrow);font-stretch:66%;font-weight:800;font-size:1.4rem;margin-right:6px}
+.wall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:clamp(10px,1.6vw,16px)}
+.wall li{border:2px solid var(--ink);background:var(--cream);padding:14px 16px;display:grid;gap:4px;align-content:start}
+.wall li:nth-child(4n+1){background:var(--lav)}.wall li:nth-child(4n+2){background:var(--sky)}.wall li:nth-child(4n+3){background:var(--pink)}.wall li:nth-child(4n){background:var(--mustard)}
+.wall-name{font-family:var(--narrow);font-stretch:66%;font-weight:800;text-transform:uppercase;font-size:1.6rem;line-height:1}
+.wall-meta{font-size:.875rem}
+.wall-meta b{font-family:var(--narrow);font-stretch:66%;font-weight:800;font-size:1.3rem;margin-right:6px}
+.wall-msg{margin:4px 0 0;font-size:.95rem;font-style:italic}
 .gifts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,20px);align-items:stretch}
 @media (max-width:1000px){.gifts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.gifts{grid-template-columns:1fr}}
@@ -715,9 +733,11 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
       </div>
       <div class="camp-side">
         <div class="drive camp-money" hidden aria-live="polite">
-          <p class="drive-num"><b class="camp-raised">$0</b><span> raised of <span class="camp-goal">—</span></span></p>
-          <div class="drive-bar" aria-hidden="true"><i class="camp-fill"></i></div>
-          <p class="fine camp-days" hidden></p>
+          <p class="drive-num"><b class="camp-raised">$0</b><span> raised<span class="camp-of" hidden> of <span class="camp-goal">—</span></span></span></p>
+          <div class="drive-bar camp-barwrap" aria-hidden="true" hidden><i class="camp-fill"></i></div>
+          <p class="fine"><span class="camp-givers"></span><span class="camp-days" hidden></span></p>
+          <ul class="camp-recent"></ul>
+          <a class="camp-all" href="#home" data-jump="givers">See everyone who’s given →</a>
         </div>
         <form class="form block b-cream camp-form" id="gym-form" novalidate data-source="art-gym" data-ok="You’re in|Thanks for counting yourself in. We’ll keep you posted as the art gym comes together.">
           <p class="camp-count" aria-live="polite"><b class="camp-in">—</b> <span class="camp-in-label">people are in so far</span></p>
@@ -744,6 +764,16 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
           <div class="status" id="gym-status" role="status" hidden></div>
         </form>
       </div>
+    </div>
+  </section>
+
+  <section class="field f-cream" id="givers" hidden>
+    <div class="wrap stack">
+      <div class="head"><h2>The founders wall</h2><a class="btn btn--sm give-link" href="#contact" data-topic="donate">Add your name: give</a></div>
+      <p class="lede wall-stat" style="max-width:60ch"></p>
+      <div class="wall-top" hidden><span class="cap">Top gifts</span><ul class="wall-top-list"></ul></div>
+      <ul class="wall"></ul>
+      <p class="fine">Gifts go up as they come in through our fiscal sponsor, SOMArts. Want to be listed another way, or not at all? <a href="#contact" data-topic="donate">Tell us</a>.</p>
     </div>
   </section>
 
@@ -1803,32 +1833,73 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
       .catch(function(){});
   }
 
-  // ---- campaign: people counted in, and dollars once a goal is set
+  // ---- campaign: people counted in, money raised, and the founders wall
   (function(){
     function usd(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+    function ago(d){
+      var t = Date.parse(d + 'T12:00:00-08:00'); if (!(t > 0)) return '';
+      var days = Math.floor((Date.now() - t) / 864e5);
+      if (days < 1) return 'today'; if (days < 2) return 'yesterday'; if (days < 31) return days + ' days ago';
+      return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8, 10));
+    }
+    function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
     function setGive(url){
       if (!/^https:\/\//.test(url || '')) return;
       document.querySelectorAll('.give-link').forEach(function(a){ a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.removeAttribute('data-topic'); });
     }
     function paint(c){
       if (typeof c.interested === 'number') {
-        document.querySelectorAll('.camp-in').forEach(function(el){ el.textContent = c.interested.toLocaleString('en-US'); });
-        document.querySelectorAll('.camp-in-label').forEach(function(el){ el.textContent = c.interested === 1 ? 'person is in so far' : 'people are in so far'; });
-        document.querySelectorAll('.camp-in-short').forEach(function(el){ el.textContent = c.interested > 0 ? ' · ' + c.interested.toLocaleString('en-US') + ' in' : ''; });
+        document.querySelectorAll('.camp-in').forEach(function(e){ e.textContent = c.interested.toLocaleString('en-US'); });
+        document.querySelectorAll('.camp-in-label').forEach(function(e){ e.textContent = c.interested === 1 ? 'person is in so far' : 'people are in so far'; });
+        document.querySelectorAll('.camp-in-short').forEach(function(e){ e.textContent = c.interested > 0 ? ' · ' + c.interested.toLocaleString('en-US') + ' in' : ''; });
       }
-      var money = document.querySelectorAll('.camp-money');
-      if (!(c.goal > 0)) { money.forEach(function(el){ el.hidden = true; }); return; }
-      var raised = Math.max(0, c.raised || 0);
-      money.forEach(function(el){ el.hidden = false; });
-      document.querySelectorAll('.camp-raised').forEach(function(el){ el.textContent = usd(raised); });
-      document.querySelectorAll('.camp-goal').forEach(function(el){ el.textContent = usd(c.goal); });
-      document.querySelectorAll('.camp-fill').forEach(function(el){ el.style.setProperty('--pct', Math.min(100, raised / c.goal * 100) + '%'); });
+      var raised = Math.max(0, c.raised || 0), givers = c.givers || 0, goal = c.goal > 0 ? c.goal : 0;
+      var recent = Array.isArray(c.recent) ? c.recent : [], top = Array.isArray(c.top) ? c.top : [];
+      var showMoney = goal > 0 || raised > 0;
+      document.querySelectorAll('.camp-money').forEach(function(e){ e.hidden = !showMoney; });
+      if (!showMoney) return;
+      document.querySelectorAll('.camp-raised').forEach(function(e){ e.textContent = usd(raised); });
+      document.querySelectorAll('.camp-of').forEach(function(e){ e.hidden = !goal; });
+      document.querySelectorAll('.camp-barwrap').forEach(function(e){ e.hidden = !goal; });
+      if (goal) {
+        document.querySelectorAll('.camp-goal').forEach(function(e){ e.textContent = usd(goal); });
+        document.querySelectorAll('.camp-fill').forEach(function(e){ e.style.setProperty('--pct', Math.min(100, raised / goal * 100) + '%'); });
+      }
+      var giverTxt = givers ? 'from ' + givers.toLocaleString('en-US') + (givers === 1 ? ' giver' : ' givers') : '';
+      document.querySelectorAll('.camp-givers').forEach(function(e){ e.textContent = giverTxt; });
       var endMs = c.end ? Date.parse(c.end + 'T23:59:59-08:00') : NaN;
-      document.querySelectorAll('.camp-days').forEach(function(el){
-        if (!(endMs > 0)) { el.hidden = true; return; }
+      document.querySelectorAll('.camp-days').forEach(function(e){
+        if (!(endMs > 0) || !goal) { e.hidden = true; return; }
         var left = Math.ceil((endMs - Date.now()) / 864e5);
-        el.textContent = left > 1 ? left + ' days left' : left === 1 ? 'Last day' : 'The campaign has closed. Thank you';
-        el.hidden = false;
+        e.textContent = (giverTxt ? ' · ' : '') + (left > 1 ? left + ' days left' : left === 1 ? 'Last day' : 'The campaign has closed. Thank you');
+        e.hidden = false;
+      });
+      // the newest three in the campaign band
+      document.querySelectorAll('.camp-recent').forEach(function(ul){
+        ul.textContent = '';
+        recent.slice(0, 3).forEach(function(g){
+          var li = el('li'); li.appendChild(el('b', '', g.name));
+          li.appendChild(el('span', '', (g.amount != null ? usd(g.amount) + ' · ' : '') + ago(g.date)));
+          ul.appendChild(li);
+        });
+      });
+      // the founders wall
+      var sec = document.getElementById('givers'); if (!sec) return;
+      sec.hidden = !recent.length;
+      if (!recent.length) return;
+      var stat = sec.querySelector('.wall-stat');
+      if (stat) stat.textContent = usd(raised) + ' raised ' + giverTxt + (goal ? ', toward ' + usd(goal) : '') + '. Every name here helped open the doors.';
+      var topBox = sec.querySelector('.wall-top'), topList = sec.querySelector('.wall-top-list');
+      topList.textContent = '';
+      topBox.hidden = top.length < 2;
+      top.forEach(function(g){ var li = el('li'); li.appendChild(el('b', '', usd(g.amount))); li.appendChild(document.createTextNode(g.name)); topList.appendChild(li); });
+      var wall = sec.querySelector('.wall'); wall.textContent = '';
+      recent.forEach(function(g){
+        var li = el('li'); li.appendChild(el('span', 'wall-name', g.name));
+        var meta = el('span', 'wall-meta'); if (g.amount != null) meta.appendChild(el('b', '', usd(g.amount)));
+        meta.appendChild(document.createTextNode(ago(g.date))); li.appendChild(meta);
+        if (g.message) li.appendChild(el('p', 'wall-msg', '“' + g.message + '”'));
+        wall.appendChild(li);
       });
     }
     setGive(GIVE_LINK);

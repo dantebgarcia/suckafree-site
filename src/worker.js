@@ -88,12 +88,33 @@ const TZ = 'America/Los_Angeles';
 const LATER_COLUMNS = ['skills', 'member'];
 const LATER_MEMBER_COLUMNS = ['community'];
 
+// One row per one-time gift to the campaign. The crew adds them in /admin
+// (from SOMArts reports, checks, cash); a payment processor can add them later.
+// listed_as is the name shown on the site, exactly as the giver asked; name and
+// email stay private. hidden = 'yes' keeps a gift off the wall but in the total.
+const GIFTS_SCHEMA = `CREATE TABLE IF NOT EXISTS gifts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  given_on TEXT NOT NULL,
+  name TEXT,
+  email TEXT,
+  amount INTEGER NOT NULL,
+  listed_as TEXT NOT NULL,
+  show_amount TEXT,
+  message TEXT,
+  how TEXT,
+  notes TEXT,
+  hidden TEXT,
+  created_at TEXT NOT NULL
+)`;
+const GIFT_HOW = ['SOMArts online', 'Check', 'Cash', 'Other'];
+
 let schemaReady = null;
 function ensureSchema(env) {
   if (!schemaReady) {
     schemaReady = (async () => {
       await env.DB.prepare(SCHEMA).run();
       await env.DB.prepare(MEMBERS_SCHEMA).run();
+      await env.DB.prepare(GIFTS_SCHEMA).run();
       const { results } = await env.DB.prepare('PRAGMA table_info(signups)').all();
       const have = new Set(results.map((c) => c.name));
       for (const col of LATER_COLUMNS) {
@@ -228,13 +249,22 @@ async function foundingCount(env) {
 // ---------------------------------------------- the campaign to open the art gym
 // People count themselves in with the "Count me in" form (source "art-gym" on
 // the email list); CAMPAIGN_INTEREST_OFFSET adds paper sign-ups. One-time gifts
-// go through SOMArts, so the site can't count them: once the team sets a goal,
-// CAMPAIGN_GOAL (whole dollars) turns on the dollar bar and the crew types the
-// running total into CAMPAIGN_RAISED. CAMPAIGN_END (YYYY-MM-DD) adds a days-left
+// are added by the crew in /admin (the gifts table); they make the total and the
+// public wall. CAMPAIGN_RAISED and CAMPAIGN_GIVERS_OFFSET add gifts kept off the
+// list entirely. CAMPAIGN_GOAL (whole dollars) turns on the progress bar. CAMPAIGN_END (YYYY-MM-DD) adds a days-left
 // count. CAMPAIGN_GIVE_URL is the SOMArts giving page, once there is one.
 
 async function campaignStats(env) {
   const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM signups WHERE source LIKE '%art-gym%'").first();
+  const g = await env.DB.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS total FROM gifts').first();
+  const shown = (row) => ({
+    name: row.listed_as,
+    amount: row.show_amount === 'no' ? null : row.amount,
+    message: row.message || '',
+    date: row.given_on,
+  });
+  const recent = (await env.DB.prepare("SELECT * FROM gifts WHERE hidden IS NULL OR hidden != 'yes' ORDER BY given_on DESC, id DESC LIMIT 24").all()).results.map(shown);
+  const top = (await env.DB.prepare("SELECT * FROM gifts WHERE (hidden IS NULL OR hidden != 'yes') AND (show_amount IS NULL OR show_amount != 'no') ORDER BY amount DESC, given_on LIMIT 3").all()).results.map(shown);
   const goal = whole(env.CAMPAIGN_GOAL) || null;
   const end = /^\d{4}-\d{2}-\d{2}$/.test(String(env.CAMPAIGN_END || '').trim()) ? String(env.CAMPAIGN_END).trim() : null;
   const give = String(env.CAMPAIGN_GIVE_URL || '').trim();
@@ -242,7 +272,10 @@ async function campaignStats(env) {
     ok: true,
     interested: r.n + (whole(env.CAMPAIGN_INTEREST_OFFSET) || 0),
     goal,
-    raised: goal ? whole(env.CAMPAIGN_RAISED) || 0 : null,
+    raised: g.total + (whole(env.CAMPAIGN_RAISED) || 0),
+    givers: g.n + (whole(env.CAMPAIGN_GIVERS_OFFSET) || 0),
+    recent,
+    top,
     end,
     give_url: /^https:\/\//.test(give) ? give : '',
   };
@@ -423,6 +456,35 @@ async function handleAdmin(request, env, ctx, url, path) {
       if (Number.isInteger(id)) await env.DB.prepare('DELETE FROM members WHERE id = ?1').bind(id).run();
       return redirect('/admin?msg=deleted#members');
     }
+    if (path === '/admin/gift-add') {
+      const amount = Math.round(Number(form.get('amount')));
+      const name = clean(form.get('name'), 80);
+      const given = /^\d{4}-\d{2}-\d{2}$/.test(String(form.get('given_on') || '')) ? String(form.get('given_on')) : new Date().toISOString().slice(0, 10);
+      const list = String(form.get('list') || 'name');
+      const parts = name.split(/\s+/).filter(Boolean);
+      const listed = list === 'anon' ? 'Anonymous'
+        : list === 'initial' ? (parts.length > 1 ? parts[0] + ' ' + parts[parts.length - 1][0].toUpperCase() + '.' : parts[0] || '')
+        : list === 'custom' ? clean(form.get('custom'), 80)
+        : name;
+      const how = GIFT_HOW.includes(String(form.get('how'))) ? String(form.get('how')) : 'Other';
+      if (!(amount >= 1 && amount <= 10000000) || !listed) return redirect('/admin?msg=gift-failed#gifts');
+      await env.DB.prepare(
+        `INSERT INTO gifts (given_on, name, email, amount, listed_as, show_amount, message, how, notes, hidden, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, '', ?10)`
+      ).bind(given, name, clean(form.get('email'), 254).toLowerCase(), amount, listed, form.get('show_amount') ? 'yes' : 'no',
+        clean(form.get('message'), 200), how, clean(form.get('notes'), 300), new Date().toISOString()).run();
+      return redirect('/admin?msg=gift-added#gifts');
+    }
+    if (path === '/admin/gift-hide') {
+      const id = Number(form.get('id'));
+      if (Number.isInteger(id)) await env.DB.prepare("UPDATE gifts SET hidden = CASE WHEN hidden = 'yes' THEN '' ELSE 'yes' END WHERE id = ?1").bind(id).run();
+      return redirect('/admin?msg=updated#gifts');
+    }
+    if (path === '/admin/gift-delete') {
+      const id = Number(form.get('id'));
+      if (Number.isInteger(id)) await env.DB.prepare('DELETE FROM gifts WHERE id = ?1').bind(id).run();
+      return redirect('/admin?msg=deleted#gifts');
+    }
     if (path === '/admin/resend') {
       const { results } = await env.DB.prepare(
         "SELECT email, name, skills, member, source, page, created_at FROM signups WHERE sheet_status IS NULL OR sheet_status != 'sent' ORDER BY id LIMIT 40"
@@ -448,6 +510,16 @@ async function handleAdmin(request, env, ctx, url, path) {
       [r.created_at, r.first, r.last, r.email, r.phone, tierName(r.tier), r.amount, r.status, r.status === 'waitlist' ? 'yes' : '', r.community, r.wall, r.org, r.skills, r.notes].map(csvCell).join(',')));
     return new Response(lines.join('\r\n') + '\r\n', {
       headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="suckafree-members.csv"', 'Cache-Control': 'no-store' },
+    });
+  }
+
+  if (path === '/admin/gifts.csv') {
+    const { results } = await env.DB.prepare('SELECT * FROM gifts ORDER BY given_on, id').all();
+    const header = ['given_on', 'name', 'email', 'amount', 'listed_as', 'amount_shown', 'message', 'how', 'on_wall', 'notes'];
+    const lines = [header.join(',')].concat(results.map((r) =>
+      [r.given_on, r.name, r.email, r.amount, r.listed_as, r.show_amount === 'no' ? 'no' : 'yes', r.message, r.how, r.hidden === 'yes' ? 'no' : 'yes', r.notes].map(csvCell).join(',')));
+    return new Response(lines.join('\r\n') + '\r\n', {
+      headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="suckafree-gifts.csv"', 'Cache-Control': 'no-store' },
     });
   }
 
@@ -483,10 +555,23 @@ async function handleAdmin(request, env, ctx, url, path) {
   const memWaiting = mem.filter((m) => m.sheet_status !== 'sent').length;
   const msg = url.searchParams.get('msg') || '';
   const spots = await spotStats(env);
+  const gifts = (await env.DB.prepare('SELECT * FROM gifts ORDER BY given_on DESC, id DESC').all()).results;
+  const camp = await campaignStats(env);
+  const today = new Date().toISOString().slice(0, 10);
+  const giftRows = gifts.map((g) => `<tr class="${g.hidden === 'yes' ? 'off' : ''}">
+      <td>${esc(g.given_on)}</td>
+      <td>${esc(g.name || '')}${g.email ? '<br><small>' + esc(g.email) + '</small>' : ''}</td>
+      <td class="num">$${Number(g.amount).toLocaleString('en-US')}</td>
+      <td><b>${esc(g.listed_as)}</b>${g.show_amount === 'no' ? '<br><small>amount hidden</small>' : ''}${g.message ? '<br><small>“' + esc(g.message) + '”</small>' : ''}</td>
+      <td>${esc(g.how || '')}${g.notes ? '<br><small>' + esc(g.notes) + '</small>' : ''}</td>
+      <td><form method="post" action="/admin/gift-hide"><input type="hidden" name="id" value="${g.id}"><button class="x" type="submit">${g.hidden === 'yes' ? 'Put back on the wall' : 'Take off the wall'}</button></form></td>
+      <td><form method="post" action="/admin/gift-delete" onsubmit="return confirm('Delete this gift? It comes off the total too.')"><input type="hidden" name="id" value="${g.id}"><button class="x" type="submit">Delete</button></form></td>
+    </tr>`).join('');
   const SPOT_NAMES = { openstudio: 'Open Studio', keyholder: 'Keyholder', worktrade: 'Work trade', studio_shared: 'Shared studios', studio_private: 'Private studios', music_room: 'Music room shares' };
   const spotRows = Object.entries(spots).map(([k, v]) => `<tr><td>${SPOT_NAMES[k]}</td><td class="num">${v.taken}</td><td class="num">${v.cap == null ? '–' : v.cap}</td><td class="num">${v.open == null ? 'no cap set' : v.open}</td><td class="num">${SPOTS[k].tiers ? v.waitlist : '–'}</td></tr>`).join('');
   const levelOpts = Object.entries(TIERS).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join('');
   const note = msg === 'updated' ? 'Updated.' : msg === 'deleted' ? 'Removed.' : msg === 'added' ? 'Added.'
+    : msg === 'gift-added' ? 'Gift added.' : msg === 'gift-failed' ? 'Could not add the gift: check the amount and how they want to be listed.'
     : msg === 'add-failed' ? 'Could not add: check the email, level and monthly amount.' : msg === 'add-exists' ? 'That email is already in the list. Change their level or status in the table instead.'
     : msg.startsWith('resent-') ? 'Sent ' + msg.split('-')[1] + ' of ' + msg.split('-')[3] + ' to the sheet.' : '';
 
@@ -517,6 +602,31 @@ async function handleAdmin(request, env, ctx, url, path) {
     </tr>`).join('');
 
   return page('Members and sign-ups', `
+    <h2 id="gifts">Campaign gifts</h2>
+    ${note && /^gift-/.test(msg) ? `<p class="note">${esc(note)}</p>` : ''}
+    <div class="bar">
+      <p class="big">Raised: $${camp.raised.toLocaleString('en-US')}${camp.goal ? ' of $' + camp.goal.toLocaleString('en-US') : ''} from ${camp.givers} ${camp.givers === 1 ? 'giver' : 'givers'} · ${camp.interested} counted themselves in</p>
+      <div class="actions"><a class="btn" href="/admin/gifts.csv">Download gifts CSV</a></div>
+    </div>
+    <p class="hint">Add each one-time gift as it comes in (SOMArts reports, checks, cash). The site shows the total and a wall of givers. Ask each giver how they want to be listed. Name and email stay private here; only <b>listed as</b>, the amount (unless hidden) and their message go on the site.${whole(env.CAMPAIGN_RAISED) ? ' The total includes $' + whole(env.CAMPAIGN_RAISED).toLocaleString('en-US') + ' from CAMPAIGN_RAISED.' : ''}</p>
+    <details class="add"${gifts.length ? '' : ' open'}><summary>Add a gift</summary>
+      <form method="post" action="/admin/gift-add" class="addform">
+        <label>Date<input name="given_on" type="date" value="${today}" required></label>
+        <label>Giver's name<input name="name" maxlength="80" placeholder="Private"></label>
+        <label>Email<input name="email" type="email" maxlength="254" placeholder="Private, optional"></label>
+        <label>Amount ($)<input name="amount" type="number" min="1" max="10000000" required></label>
+        <label>List them as<select name="list"><option value="name">Their name as typed</option><option value="initial">First name and last initial</option><option value="anon">Anonymous</option><option value="custom">Something else (below)</option></select></label>
+        <label>Something else<input name="custom" maxlength="80" placeholder="The Lee family, Bayview Books…"></label>
+        <label class="check"><input type="checkbox" name="show_amount" checked> Show the amount</label>
+        <label>Their message<input name="message" maxlength="200" placeholder="Public, optional"></label>
+        <label>How they gave<select name="how">${GIFT_HOW.map((h) => `<option>${h}</option>`).join('')}</select></label>
+        <label>Notes<input name="notes" maxlength="300" placeholder="Private"></label>
+        <button class="btn" type="submit">Add gift</button>
+      </form>
+    </details>
+    ${gifts.length ? `<div class="scroll"><table>
+      <thead><tr><th>Date</th><th>Giver (private)</th><th>Amount</th><th>On the site</th><th>How / notes</th><th></th><th></th></tr></thead>
+      <tbody>${giftRows}</tbody></table></div>` : '<p>No gifts yet.</p>'}
     <h2 id="spots">Spots</h2>
     <div class="scroll"><table class="spots">
       <thead><tr><th>Offering</th><th>Taken</th><th>Cap</th><th>Open</th><th>Waitlist</th></tr></thead>
