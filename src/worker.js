@@ -129,6 +129,9 @@ export default {
         await ensureSchema(env);
         return json(await foundingStats(env), 200, { 'Cache-Control': 'public, max-age=30' });
       }
+      if (path === '/api/campaign') {
+        return json(campaignStats(env), 200, { 'Cache-Control': 'public, max-age=60' });
+      }
       if (path === '/api/spots') {
         await ensureSchema(env);
         return json({ ok: true, spots: await spotStats(env) }, 200, { 'Cache-Control': 'public, max-age=30' });
@@ -219,6 +222,20 @@ async function foundingStats(env) {
 async function foundingCount(env) {
   const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM members WHERE status != 'cancelled'").first();
   return r.n + (Number(env.FOUNDING_OFFSET) > 0 ? Math.floor(Number(env.FOUNDING_OFFSET)) : 0);
+}
+
+// ------------------------------------------------ the one-time campaign
+// One-time gifts go through SOMArts, so the site can't count them. The crew
+// types the running total into CAMPAIGN_RAISED (whole dollars) as reports and
+// checks come in. CAMPAIGN_GOAL and CAMPAIGN_END (YYYY-MM-DD) set the goal and
+// the last day; CAMPAIGN_GIVE_URL is the SOMArts giving page, once there is one.
+
+function campaignStats(env) {
+  const goal = whole(env.CAMPAIGN_GOAL) || 25000;
+  const raised = whole(env.CAMPAIGN_RAISED) || 0;
+  const end = /^\d{4}-\d{2}-\d{2}$/.test(String(env.CAMPAIGN_END || '').trim()) ? String(env.CAMPAIGN_END).trim() : '2027-03-10';
+  const give = String(env.CAMPAIGN_GIVE_URL || '').trim();
+  return { ok: true, goal, raised, end, give_url: /^https:\/\//.test(give) ? give : '' };
 }
 
 // A whole number from a variable, or null when it's blank or not a number.

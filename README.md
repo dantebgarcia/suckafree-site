@@ -64,6 +64,21 @@ Also on the page: the community rate (25% of Open Studio and Keyholder spots at 
 
 On `/admin`, set each person's status to **paying** once their payment is set up, or **cancelled** to take them off the counts. **Add a member by hand** (above the members table) is for people who joined in person.
 
+### The $25,000 campaign (home page)
+
+The home page leads with the campaign to open the art gym: $25,000 by the mural opening on March 10, 2027, given once through SOMArts. In order: the campaign band (progress bar, days left, next milestone), **Open now** (rent the space, host a workshop, studios and music room with spots left, book the bus, events), the welcome, What we're building (with the art gym prices), **What $25,000 unlocks** (six milestones marked Done / Next up), **Giving levels**, then the proof, next stops, press and Instagram. The Starter drive ($3,000 a month) now lives on the Support and Membership pages only.
+
+One-time gifts go through SOMArts, so the site can't count them. Set these in Cloudflare (type **Text**); the numbers come from `GET /api/campaign`.
+
+| Variable | Starting value | What it is |
+| --- | --- | --- |
+| `CAMPAIGN_RAISED` | 0 | The running total in whole dollars. Update it as SOMArts reports and checks come in (weekly is enough). |
+| `CAMPAIGN_GOAL` | 25000 | The goal. |
+| `CAMPAIGN_END` | 2027-03-10 | The last day, `YYYY-MM-DD`. The days-left count runs to the end of this day, Pacific time. |
+| `CAMPAIGN_GIVE_URL` | blank | The SOMArts giving page (must start with `https://`). Blank means every give button opens the contact form with "donate" picked. |
+
+The milestone amounts and names are in `MILESTONES` next to `PAY_LINKS` in `public/index.html`; the ticks on the bar and the "What $25,000 unlocks" list are in the home page markup. Change all three together. The plan behind them (budget, giving levels, timeline, decisions) is in the team's campaign plan doc.
+
 ### Spots left
 
 The Membership page shows a "Spots open right now" line and an "X of Y open" badge on each capped level; The Space page shows the same for studios and music room shares. When a level is full its buttons switch to "Join the waitlist", and new sign-ups for it are saved with status **waitlist** (they don't take a spot). When a spot opens, change their status on `/admin` to **signed up**. `/admin` shows all the counts at the top. The numbers come from `GET /api/spots`.
