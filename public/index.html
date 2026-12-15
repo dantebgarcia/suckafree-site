@@ -740,7 +740,7 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
           <a class="camp-all" href="#home" data-jump="givers">See everyone who’s given →</a>
         </div>
         <form class="form block b-cream camp-form" id="gym-form" novalidate data-source="art-gym" data-ok="You’re in|Thanks for counting yourself in. We’ll keep you posted as the art gym comes together.">
-          <p class="camp-count" aria-live="polite"><b class="camp-in">—</b> <span class="camp-in-label">people are in so far</span></p>
+          <p class="camp-count" aria-live="polite"><b class="camp-in"></b> <span class="camp-in-label">Be one of the first to count yourself in</span></p>
           <h3>Count me in</h3>
           <div class="fields">
             <div class="fld"><label for="gym-name">Name</label><input type="text" id="gym-name" name="name" autocomplete="name" maxlength="80"></div>
@@ -1849,8 +1849,8 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
     }
     function paint(c){
       if (typeof c.interested === 'number') {
-        document.querySelectorAll('.camp-in').forEach(function(e){ e.textContent = c.interested.toLocaleString('en-US'); });
-        document.querySelectorAll('.camp-in-label').forEach(function(e){ e.textContent = c.interested === 1 ? 'person is in so far' : 'people are in so far'; });
+        document.querySelectorAll('.camp-in').forEach(function(e){ e.textContent = c.interested ? c.interested.toLocaleString('en-US') : ''; });
+        document.querySelectorAll('.camp-in-label').forEach(function(e){ e.textContent = !c.interested ? 'Be one of the first to count yourself in' : c.interested === 1 ? 'person is in so far' : 'people are in so far'; });
         document.querySelectorAll('.camp-in-short').forEach(function(e){ e.textContent = c.interested > 0 ? ' · ' + c.interested.toLocaleString('en-US') + ' in' : ''; });
       }
       var raised = Math.max(0, c.raised || 0), givers = c.givers || 0, goal = c.goal > 0 ? c.goal : 0;
