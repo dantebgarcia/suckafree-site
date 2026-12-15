@@ -64,6 +64,53 @@ Also on the page: the community rate (25% of Open Studio and Keyholder spots at 
 
 On `/admin`, set each person's status to **paying** once their payment is set up, or **cancelled** to take them off the counts. **Add a member by hand** (above the members table) is for people who joined in person.
 
+### The campaign and the Art Gym page
+
+**Home page** leads with the campaign to open the art gym, in this order:
+- the campaign band, with the **Count me in** form and a count of people in
+- **Open now** (rent the space, host a workshop, studios and music room with spots left, book the bus, events)
+- the welcome, and What we're building (with the art gym prices)
+- **What opening takes** (six needs, no dollar amounts)
+- **Ways to give** (any amount to $500, plus "Lead gifts: let's talk")
+- the proof, next stops, press and Instagram
+
+The Starter drive ($3,000 a month) lives on the Support and Membership pages.
+
+**Art Gym page** (`#art-gym`), reached from the home page, the hero and the Membership page:
+- how it works: intro class, open hours, storage, show and sell
+- the four starter spaces: printmaking, music recording, open studio, living room, each with the class that unlocks it
+- open hours (from `MEMBERSHIP.hours`)
+- memberships with storage, with spots left
+- classes
+- the shop and events
+- a closing ask
+
+**Count me in** saves to the email list with source `art-gym`, and what people tick goes in the skills field (for example "Art gym: printmaking, selling my work"). It shows up in `/admin`, the CSV and the sheet like any other sign-up.
+
+**Money raised and the founders wall.** Every one-time gift gets added on `/admin` under **Campaign gifts**:
+- **What the crew enters:** date, the giver's name and email (both private), amount, how they gave, and private notes.
+- **How they're listed:** their name, first name and last initial, Anonymous, or something else like "The Lee family". Ask each giver how they want to be listed.
+- **What's public:** the listed name, the amount (unless "Show the amount" is unticked) and an optional message.
+
+What the site shows:
+- **Campaign band:** the total raised, the number of givers and the three newest gifts.
+- **The founders wall:** a section under the campaign band with every gift on the wall and the top three. It stays hidden until there's a gift.
+- **Take off the wall:** a gift taken off still counts toward the total.
+- **Downloads:** `/admin/gifts.csv` has everything, private fields included.
+
+When the team picks a payment processor, its notifications can add rows to the same `gifts` table, so the page doesn't change.
+
+`GET /api/campaign` returns the count, the money and the public wall (`raised`, `givers`, `recent`, `top`; never names or emails). Set these in Cloudflare (type **Text**):
+
+| Variable | Starting value | What it is |
+| --- | --- | --- |
+| `CAMPAIGN_INTEREST_OFFSET` | blank | People who signed up on paper, added to the count. |
+| `CAMPAIGN_GOAL` | blank | Whole dollars. Blank shows only the total raised (once there's a gift); set it to add the progress bar. |
+| `CAMPAIGN_RAISED` | blank | Dollars given that aren't entered as gifts (an older total, or gifts kept off the list entirely). Added to the total. |
+| `CAMPAIGN_GIVERS_OFFSET` | blank | Givers not entered as gifts, added to the giver count. |
+| `CAMPAIGN_END` | blank | Last day, `YYYY-MM-DD`. Adds a days-left count under the dollar bar. |
+| `CAMPAIGN_GIVE_URL` | blank | The SOMArts giving page (must start with `https://`). Blank means every give button opens the contact form with "donate" picked. |
+
 ### Spots left
 
 The Membership page shows a "Spots open right now" line and an "X of Y open" badge on each capped level; The Space page shows the same for studios and music room shares. When a level is full its buttons switch to "Join the waitlist", and new sign-ups for it are saved with status **waitlist** (they don't take a spot). When a spot opens, change their status on `/admin` to **signed up**. `/admin` shows all the counts at the top. The numbers come from `GET /api/spots`.

@@ -571,6 +571,93 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
 #join-form-sec[data-mode="support"] #jp-supporter .join-intro{display:none}
 #join-form-sec[data-mode="support"] .quick{gap:10px}
 #join-form-sec[data-mode="support"] .quick button{font-weight:800;font-stretch:66%;font-size:clamp(1.7rem,3vw,2.4rem);line-height:1;padding:12px 18px 10px}
+/* campaign */
+.camp-label{background:var(--lime)!important;color:var(--ink)!important}
+.camp-head{color:var(--cream);max-width:14ch}
+.f-ink .lede a,.f-ink .fine a{color:var(--cream)}
+#campaign .drive-num b{margin-bottom:.1em}
+.camp-bar{position:relative}
+.camp-bar s{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--cream);text-decoration:none}
+.gym-strip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.gym-strip .cap{font-size:1.15rem;margin-right:4px}
+.gym-strip a{display:inline-flex;gap:6px;align-items:baseline;background:var(--cream);border:2px solid var(--ink);padding:8px 12px 7px;text-decoration:none;color:var(--ink);font-size:.95rem}
+.gym-strip a b{font-family:var(--narrow);font-stretch:66%;font-weight:800;font-size:1.5rem;line-height:1}
+.gym-strip a:hover{background:var(--ink);color:var(--cream)}
+.unlock{list-style:none;margin:0;padding:0;display:grid;border-top:3px solid var(--ink)}
+.unlock li{display:grid;grid-template-columns:minmax(7ch,auto) minmax(0,1fr) auto;gap:6px clamp(14px,3vw,32px);align-items:center;padding:16px 0;border-bottom:2px solid var(--ink)}
+.unlock li>b{font-family:var(--narrow);font-stretch:62%;font-weight:800;font-size:clamp(2.2rem,4.6vw,3.6rem);line-height:.85;font-variant-numeric:tabular-nums}
+.unlock h3{font-size:clamp(1.5rem,2.6vw,2rem)}
+.unlock p{margin:4px 0 0;max-width:60ch}
+.u-state{font-family:var(--narrow);font-stretch:72%;font-weight:700;text-transform:uppercase;font-size:1rem;padding:5px 9px 4px;border:2px solid var(--ink);white-space:nowrap}
+.u-state:empty{display:none}
+.unlock li[data-state="done"] .u-state{background:var(--lime)}
+.unlock li[data-state="done"]>b{text-decoration:line-through;text-decoration-thickness:4px}
+.unlock li[data-state="next"]{background:var(--mustard);margin:0 calc(-1 * clamp(10px,2vw,18px));padding-left:clamp(10px,2vw,18px);padding-right:clamp(10px,2vw,18px)}
+.unlock li[data-state="next"] .u-state{background:var(--ink);color:var(--cream)}
+@media (max-width:560px){.unlock li{grid-template-columns:1fr auto}.unlock li>div{grid-column:1 / -1;grid-row:2}}
+.camp-wrap{align-items:start}
+.camp-side{display:grid;gap:16px;min-width:0}
+.camp-side [hidden]{display:none}
+.camp-form{padding:clamp(20px,3vw,30px);color:var(--ink)}
+.camp-form h3{font-size:clamp(1.9rem,3vw,2.5rem)}
+.camp-count{margin:0;font-family:var(--narrow);font-stretch:70%;font-weight:700;text-transform:uppercase;font-size:1.15rem;line-height:1}
+.camp-count b{font-stretch:62%;font-weight:800;font-size:clamp(2.8rem,5vw,4rem);line-height:.85;margin-right:6px;font-variant-numeric:tabular-nums}
+.gym-wants{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.gym-wants .check input{flex:none}
+.gym-wants legend{padding:0;margin-bottom:8px;grid-column:1/-1}
+@media (max-width:520px){.gym-wants{grid-template-columns:1fr}}
+.gym-strip a.gym-strip-go{background:var(--ink);color:var(--cream);font-family:var(--narrow);font-stretch:72%;font-weight:700;text-transform:uppercase;font-size:1.05rem}
+.gift-lead{grid-column:span 2}
+@media (max-width:520px){.gift-lead{grid-column:auto}}
+.unlock li>b{font-size:clamp(1.8rem,3.4vw,2.6rem)}
+.gym-how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,22px)}
+@media (max-width:900px){.gym-how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.gym-how{grid-template-columns:1fr}}
+.gym-how li{border-top:3px solid var(--ink);padding-top:12px;display:grid;gap:8px;align-content:start}
+.gym-how b{font-family:var(--narrow);font-stretch:62%;font-weight:800;font-size:3.4rem;line-height:.85}
+.gym-how h3{font-size:clamp(1.5rem,2.4vw,1.9rem)}
+.gym-how p{margin:0}
+.spaces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,22px);align-items:stretch}
+@media (max-width:1050px){.spaces{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.spaces{grid-template-columns:1fr}}
+.space{grid-template-rows:auto auto auto 1fr auto auto}
+.space-tag{justify-self:start;font-family:var(--narrow);font-stretch:70%;font-weight:800;text-transform:uppercase;font-size:1rem;line-height:1;background:var(--ink);color:var(--cream);padding:5px 8px 4px}
+.space h3{font-size:clamp(1.7rem,2.4vw,2.1rem)}
+.space-unlock{margin:0;border-top:2px solid var(--ink);padding-top:10px;font-size:.9375rem}
+.space-unlock b{font-family:var(--narrow);font-stretch:72%;text-transform:uppercase;margin-right:4px}
+.gym-tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,22px);align-items:stretch}
+@media (max-width:1000px){.gym-tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.gym-tiers{grid-template-columns:1fr}}
+.gym-tiers .block .gift-amt{margin:0;font-family:var(--narrow);font-stretch:62%;font-weight:800;font-size:clamp(2.6rem,4.4vw,3.6rem);line-height:.85;font-variant-numeric:tabular-nums}
+.gym-tiers .gift-amt small{font-family:var(--body);font-stretch:100%;font-size:.9rem;font-weight:600}
+.gym-tiers h3{font-size:1.6rem}
+.class-list{list-style:none;margin:0;padding:0;display:grid;border-top:3px solid var(--ink)}
+.class-list li{display:grid;gap:2px;padding:14px 0;border-bottom:2px solid var(--ink)}
+.class-list b{font-family:var(--narrow);font-stretch:66%;font-weight:800;text-transform:uppercase;font-size:clamp(1.5rem,2.6vw,2rem);line-height:1}
+.camp-givers b{color:var(--lime)}
+.camp-recent{list-style:none;margin:0;padding:0;display:grid;border-top:2px solid rgba(255,250,240,.35)}
+.camp-recent:empty,.camp-recent:empty + .camp-all{display:none}
+.camp-recent li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:2px solid rgba(255,250,240,.35);font-size:.95rem}
+.camp-recent li b{font-family:var(--narrow);font-stretch:70%;font-weight:800;text-transform:uppercase;font-size:1.15rem}
+.camp-recent li span{opacity:.8;white-space:nowrap}
+.camp-all{color:var(--lime);font-family:var(--narrow);font-stretch:72%;font-weight:700;text-transform:uppercase;font-size:1.05rem;justify-self:start}
+.wall-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.wall-top-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.wall-top-list li{background:var(--mustard);border:2px solid var(--ink);padding:8px 12px 7px;font-size:.95rem}
+.wall-top-list b{font-family:var(--narrow);font-stretch:66%;font-weight:800;font-size:1.4rem;margin-right:6px}
+.wall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:clamp(10px,1.6vw,16px)}
+.wall li{border:2px solid var(--ink);background:var(--cream);padding:14px 16px;display:grid;gap:4px;align-content:start}
+.wall li:nth-child(4n+1){background:var(--lav)}.wall li:nth-child(4n+2){background:var(--sky)}.wall li:nth-child(4n+3){background:var(--pink)}.wall li:nth-child(4n){background:var(--mustard)}
+.wall-name{font-family:var(--narrow);font-stretch:66%;font-weight:800;text-transform:uppercase;font-size:1.6rem;line-height:1}
+.wall-meta{font-size:.875rem}
+.wall-meta b{font-family:var(--narrow);font-stretch:66%;font-weight:800;font-size:1.3rem;margin-right:6px}
+.wall-msg{margin:4px 0 0;font-size:.95rem;font-style:italic}
+.gifts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,20px);align-items:stretch}
+@media (max-width:1000px){.gifts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.gifts{grid-template-columns:1fr}}
+.gifts .block{grid-template-rows:auto auto 1fr auto}
+.gifts .block .gift-amt{margin:0;font-family:var(--narrow);font-stretch:62%;font-weight:800;font-size:clamp(2.6rem,4.4vw,3.6rem);line-height:.85;font-variant-numeric:tabular-nums}
+.gifts h3{font-size:1.6rem}
 </style>
 </head>
 <body>
@@ -627,12 +714,83 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
     <div class="hero-labels">
       <span class="label hero-tag">An art gym at 3rd and Quint</span>
       <div class="hero-name">
-        <a class="label" href="#support">Help us launch an art gym in SF</a>
-        <a class="label label--ink" href="#support">Starters drive · $3,000 a month</a>
+        <a class="label" href="#art-gym">Help us open SF’s art gym</a>
+        <a class="label label--ink" href="#home" data-jump="campaign">Count me in<span class="camp-in-short"></span></a>
       </div>
     </div>
   </div>
   <div class="bars" aria-hidden="true"></div>
+
+  <section class="field f-ink" id="campaign">
+    <div class="wrap goal camp-wrap">
+      <div class="goal-text">
+        <span class="label camp-label">The campaign</span>
+        <p class="statement camp-head">Help us open SF’s art gym.</p>
+        <p class="lede">We have the building, the bus and the people. Now we’re opening an art gym: staffed open hours where anyone can walk in and make things, starter spaces for printmaking, music, making and hanging out, classes, keys, storage and a shop for members’ work.</p>
+        <p class="lede">Count yourself in, even if you can’t give right now. Every name tells funders and neighbors this place is wanted, and tells us what to open first.</p>
+        <div class="btn-row"><a class="btn btn--solid" href="#art-gym">See the art gym</a><a class="btn give-link" href="#contact" data-topic="donate">Give now</a></div>
+        <p class="fine">Thinking about a lead gift, or sponsoring a space? <a href="#contact" data-topic="sponsor">Let’s talk</a>. Gifts go through our fiscal sponsor, <a href="https://somarts.org/" target="_blank" rel="noopener">SOMArts</a>.</p>
+      </div>
+      <div class="camp-side">
+        <div class="drive camp-money" hidden aria-live="polite">
+          <p class="drive-num"><b class="camp-raised">$0</b><span> raised<span class="camp-of" hidden> of <span class="camp-goal">—</span></span></span></p>
+          <div class="drive-bar camp-barwrap" aria-hidden="true" hidden><i class="camp-fill"></i></div>
+          <p class="fine"><span class="camp-givers"></span><span class="camp-days" hidden></span></p>
+          <ul class="camp-recent"></ul>
+          <a class="camp-all" href="#home" data-jump="givers">See everyone who’s given →</a>
+        </div>
+        <form class="form block b-cream camp-form" id="gym-form" novalidate data-source="art-gym" data-ok="You’re in|Thanks for counting yourself in. We’ll keep you posted as the art gym comes together.">
+          <p class="camp-count" aria-live="polite"><b class="camp-in"></b> <span class="camp-in-label">Be one of the first to count yourself in</span></p>
+          <h3>Count me in</h3>
+          <div class="fields">
+            <div class="fld"><label for="gym-name">Name</label><input type="text" id="gym-name" name="name" autocomplete="name" maxlength="80"></div>
+            <div class="fld"><label for="gym-email">Email</label><input type="email" id="gym-email" name="email" autocomplete="email" required maxlength="254"></div>
+            <fieldset class="fld full gym-wants"><legend>I’d come for <i>(pick any)</i></legend>
+              <label class="check"><input type="checkbox" value="open hours"> Open hours</label>
+              <label class="check"><input type="checkbox" value="printmaking"> Printmaking</label>
+              <label class="check"><input type="checkbox" value="music recording"> Music recording</label>
+              <label class="check"><input type="checkbox" value="classes"> Classes</label>
+              <label class="check"><input type="checkbox" value="membership with storage"> A membership with storage</label>
+              <label class="check"><input type="checkbox" value="a studio"> A studio</label>
+              <label class="check"><input type="checkbox" value="selling my work"> Selling my work in the shop</label>
+              <label class="check"><input type="checkbox" value="events"> Events</label>
+              <label class="check"><input type="checkbox" value="helping build it"> Helping build it</label>
+              <label class="check"><input type="checkbox" value="giving"> Giving</label>
+            </fieldset>
+            <input type="hidden" name="skills" id="gym-skills">
+            <div class="hp" aria-hidden="true"><label for="gym-hp">Leave this empty</label><input type="text" id="gym-hp" name="website" tabindex="-1" autocomplete="off"></div>
+          </div>
+          <div class="btn-row"><button class="btn btn--solid" type="submit">Count me in</button></div>
+          <div class="status" id="gym-status" role="status" hidden></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="field f-cream" id="givers" hidden>
+    <div class="wrap stack">
+      <div class="head"><h2>The founders wall</h2><a class="btn btn--sm give-link" href="#contact" data-topic="donate">Add your name: give</a></div>
+      <p class="lede wall-stat" style="max-width:60ch"></p>
+      <div class="wall-top" hidden><span class="cap">Top gifts</span><ul class="wall-top-list"></ul></div>
+      <ul class="wall"></ul>
+      <p class="fine">Gifts go up as they come in through our fiscal sponsor, SOMArts. Want to be listed another way, or not at all? <a href="#contact" data-topic="donate">Tell us</a>.</p>
+    </div>
+  </section>
+
+  <section class="field f-sky" id="open-now">
+    <div class="wrap stack">
+      <div class="head"><h2>Open now</h2><span class="cap" style="font-size:1.3rem">Use the space while we build</span></div>
+      <p class="lede" style="max-width:60ch">You don’t have to wait for the doors to open. Every rental and studio here helps pay for the free and low-cost stuff we run for the neighborhood.</p>
+      <div class="offers">
+        <a class="offer" href="#rent" data-rent="Event or show"><b>Rent the space</b><span>Shows, parties, ceremonies, meetings and retreats on 4,000 sq ft with a stage and sound.</span><i>Send an inquiry →</i></a>
+        <a class="offer" href="#rent" data-rent="Workshop or training"><b>Host a workshop</b><span>Teach a class or run a training, with long tables, the print studio and sewing machines.</span><i>Pitch a workshop →</i></a>
+        <a class="offer" href="#contact" data-topic="general"><b>Rent a studio</b><span>Shared and private artist studios upstairs, month to month.</span><span class="spot-list"><em class="spot-badge" data-spot="studio_shared" data-label="Shared studios" hidden></em><em class="spot-badge" data-spot="studio_private" data-label="Private studios" hidden></em></span><i>Ask about openings →</i></a>
+        <a class="offer" href="#rent" data-rent="Music room share"><b>Share the music room</b><span>A guaranteed night a week for your band or project, with a shared drum kit and mixer.</span><span class="spot-list"><em class="spot-badge" data-spot="music_room" data-label="Music room shares" hidden></em></span><i>Ask about the next opening →</i></a>
+        <a class="offer" href="#rent" data-rent="Book the bus (Altared SF)"><b>Book the bus</b><span>Add <em>Altared SF</em> to your event as a gallery, altar or stage.</span><i>Book the bus →</i></a>
+        <a class="offer" href="#events"><b>Come to something</b><span>Workshops, shows, mutual aid days and the mural opening on March 10.</span><i>See what’s on →</i></a>
+      </div>
+    </div>
+  </section>
 
   <section class="field f-cream">
     <div class="wrap welcome">
@@ -650,18 +808,56 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
   </section>
 
   <section class="field f-lav">
-    <div class="wrap goal">
-      <div class="goal-text">
-        <span class="label">Our shared goal</span>
-        <p class="goal-big">$3,000 a month</p>
-        <p class="lede">from Starters, people who give monthly without a membership. That’s what it takes to get this place off the ground: studios artists can afford, a print shop and music room open to everyone, a stage with our own sound, and free space for community groups.</p>
-        <div class="btn-row"><a class="btn btn--solid" href="#support" data-tier="supporter" data-amount="25">Become a Starter</a><a class="btn" href="#membership">See memberships</a></div>
+    <div class="wrap stack">
+      <div class="head"><h2>What we’re building</h2><span class="cap" style="font-size:1.3rem">Many hands, over many years</span></div>
+      <div class="gym-strip">
+        <span class="cap">When the doors open</span>
+        <a href="#membership"><b data-m="daypass.price">$25</b> a day pass</a>
+        <a href="#membership"><b data-m="openstudio.price">$75</b> a month, Open Studio</a>
+        <a href="#membership"><b data-m="keyholder.price">$200</b> a month, your own key</a>
+        <a href="#membership"><b><span data-m="community.off" data-fmt="%">40%</span> off</b> the community rate</a>
+        <a class="gym-strip-go" href="#art-gym">How the art gym works →</a>
       </div>
-      <div class="drive drive--light" aria-live="polite">
-        <p class="drive-num"><b class="founding-money">—</b><span> of $3,000 a month pledged</span></p>
-        <div class="drive-bar" aria-hidden="true"><i class="founding-fill"></i></div>
-        <p class="fine"><span class="founding-count">—</span> Starters so far</p>
+      <div class="blocks building more-cards">
+        <div class="block b-cream" role="button" tabindex="0" data-more="print" aria-haspopup="dialog"><h3>Print with us</h3><p>The screen printing studio is almost ready. Next up: open print days. Come in, pull a print, take it home.</p></div>
+        <div class="block b-pink" role="button" tabindex="0" data-more="record" aria-haspopup="dialog"><h3>Record here</h3><p>Bands rehearse here now. A recording studio is next, so local artists can make their music in the neighborhood.</p></div>
+        <div class="block b-sky" role="button" tabindex="0" data-more="sound" aria-haspopup="dialog"><h3>Turn it up</h3><p>A sound system of our own. For our first show we borrowed the gear and gave it back the next morning.</p></div>
+        <div class="block b-mustard" role="button" tabindex="0" data-more="murals" aria-haspopup="dialog"><h3>Paint the walls</h3><p>Bay Area muralists are covering the warehouse in new murals, part of the Further Triennial. The walls open March 10.</p></div>
+        <div class="block b-green" role="button" tabindex="0" data-more="tools" aria-haspopup="dialog"><h3>Borrow the tools</h3><p>A gear library everyone can use, tracked on Community Gearbox, with training so you can use it on your own.</p></div>
+        <div class="block b-tomato" role="button" tabindex="0" data-more="ready" aria-haspopup="dialog"><h3>Get ready together</h3><p>Readiness trainings, shared supplies, and the bus ready to carry mutual aid when the neighborhood needs it.</p></div>
+        <div class="block b-ink" role="button" tabindex="0" data-more="free" aria-haspopup="dialog"><h3>Use it free</h3><p>Room for community groups at no cost, at least twice a month, and more as membership grows.</p></div>
       </div>
+      <div class="btn-row"><a class="btn btn--solid" href="#art-gym">See the art gym</a><a class="btn" href="#home" data-jump="campaign">Count me in</a></div>
+    </div>
+  </section>
+
+  <section class="field f-cream" id="unlocks">
+    <div class="wrap stack">
+      <div class="head"><h2>What opening takes</h2><a class="btn btn--sm" href="#art-gym">See the art gym</a></div>
+      <ol class="unlock">
+        <li><b>01</b><div><h3>Print studio ready</h3><p>A washout setup, drying rack, screens and ink, so open print nights can start.</p></div></li>
+        <li><b>02</b><div><h3>A recording corner</h3><p>Mics, an interface and treatment for the music room, so bands can record here, not just rehearse.</p></div></li>
+        <li><b>03</b><div><h3>Room to work and store</h3><p>Shelving for keyholders, plus work tables and stools on the main floor.</p></div></li>
+        <li><b>04</b><div><h3>Safe and connected</h3><p>Extinguishers, exit signs, first aid and a downstairs water station; WiFi, check-in and a keypad lock.</p></div></li>
+        <li><b>05</b><div><h3>Our own sound</h3><p>A house PA, so shows stop borrowing gear and giving it back the next morning.</p></div></li>
+        <li><b>06</b><div><h3>People on the floor</h3><p>Paid staff for every open hour while memberships grow, so the doors stay open.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="field f-pink" id="levels">
+    <div class="wrap stack">
+      <div class="head"><h2>Ways to give</h2><span class="cap" style="font-size:1.3rem">Givers become the first members</span></div>
+      <div class="gifts">
+        <div class="block b-cream"><p class="gift-amt">Any</p><h3>Founder</h3><p>Your name on the founders wall, campaign updates and an invite to the founders party.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate">Give any amount</a></div>
+        <div class="block b-cream"><p class="gift-amt">$25</p><h3>Day pass</h3><p>A day pass for when the doors open.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate">Give $25</a></div>
+        <div class="block b-cream"><p class="gift-amt">$75</p><h3>First month</h3><p>A month of Open Studio, and first in line for a spot.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate">Give $75</a></div>
+        <div class="block b-cream"><p class="gift-amt">$100</p><h3>Print</h3><p>All of that, plus a screen-printed thank-you print from the Print Lab.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate">Give $100</a></div>
+        <div class="block b-lav"><p class="gift-amt">$250</p><h3>Founding keyholder</h3><p>A month with your own key, and first pick of the 15 keyholder spots.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate">Give $250</a></div>
+        <div class="block b-lav"><p class="gift-amt">$500</p><h3>Print party</h3><p>A private open print session for you and three friends.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate">Give $500</a></div>
+        <div class="block b-mustard gift-lead"><p class="gift-amt">Lead gifts</p><h3>Sponsor a space</h3><p>Put your name on the print studio, the music room, the open studio or the living room, or carry a season of open hours. For people, businesses and foundations ready to go big.</p><a class="btn btn--sm" href="#contact" data-topic="sponsor">Let’s talk</a></div>
+      </div>
+      <p class="fine">Every level also gets the founding perks: seasonal snail mail art, 15% off, early invites, a vote each season and first in line. Gifts go through SOMArts, our fiscal sponsor. When a gift comes with a perk, the tax-deductible part is the gift minus the perk’s value.</p>
     </div>
   </section>
 
@@ -683,43 +879,6 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
         <li>An all-ages rock show at Unity Fest</li>
         <li>Featured in <a href="https://missionlocal.org/2026/04/sf-bayview-warehouse-sucka-free-collective/" target="_blank" rel="noopener">Mission Local</a></li>
       </ul>
-    </div>
-  </section>
-
-  <section class="field f-lav">
-    <div class="wrap stack">
-      <div class="head"><h2>What we’re building</h2><span class="cap" style="font-size:1.3rem">Many hands, over many years</span></div>
-      <div class="blocks building more-cards">
-        <div class="block b-cream" role="button" tabindex="0" data-more="print" aria-haspopup="dialog"><h3>Print with us</h3><p>The screen printing studio is almost ready. Next up: open print days. Come in, pull a print, take it home.</p></div>
-        <div class="block b-pink" role="button" tabindex="0" data-more="record" aria-haspopup="dialog"><h3>Record here</h3><p>Bands rehearse here now. A recording studio is next, so local artists can make their music in the neighborhood.</p></div>
-        <div class="block b-sky" role="button" tabindex="0" data-more="sound" aria-haspopup="dialog"><h3>Turn it up</h3><p>A sound system of our own. For our first show we borrowed the gear and gave it back the next morning.</p></div>
-        <div class="block b-mustard" role="button" tabindex="0" data-more="murals" aria-haspopup="dialog"><h3>Paint the walls</h3><p>Bay Area muralists are covering the warehouse in new murals, part of the Further Triennial. The walls open March 10.</p></div>
-        <div class="block b-green" role="button" tabindex="0" data-more="tools" aria-haspopup="dialog"><h3>Borrow the tools</h3><p>A gear library everyone can use, tracked on Community Gearbox, with training so you can use it on your own.</p></div>
-        <div class="block b-tomato" role="button" tabindex="0" data-more="ready" aria-haspopup="dialog"><h3>Get ready together</h3><p>Readiness trainings, shared supplies, and the bus ready to carry mutual aid when the neighborhood needs it.</p></div>
-        <div class="block b-ink" role="button" tabindex="0" data-more="free" aria-haspopup="dialog"><h3>Use it free</h3><p>Room for community groups at no cost, at least twice a month, and more as membership grows.</p></div>
-      </div>
-      <div class="btn-row"><a class="btn btn--solid" href="#support" data-tier="supporter" data-amount="25">Help build it</a><a class="btn" href="#membership">Make work here</a></div>
-    </div>
-  </section>
-
-  <section class="field f-sky">
-    <div class="wrap stack">
-      <div class="head"><h2>It takes all kinds</h2><a class="btn btn--sm" href="#support" data-tier="supporter">Become a supporter</a></div>
-      <p class="lede" style="max-width:58ch">No one has to carry this alone. Here’s how 111 of us get to $3,000 a month, each giving what fits.</p>
-      <div class="mix">
-        <div class="mix-bar" aria-hidden="true"><i class="pat-stripe" style="flex:500"></i><i class="pat-dots" style="flex:1000"></i><i class="pat-check" style="flex:750"></i><i class="pat-wave" style="flex:500"></i><i class="pat-gold" style="flex:250"></i></div>
-        <div class="mix-rows"><a class="mix-row" href="#support" data-tier="supporter" data-amount="10"><span class="sw pat-stripe"></span><b>50 neighbors</b><span class="mix-at">at $10 a month</span><span class="mix-sum">$500</span><i>Give $10 →</i></a><a class="mix-row" href="#support" data-tier="supporter" data-amount="25"><span class="sw pat-dots"></span><b>40 neighbors</b><span class="mix-at">at $25 a month</span><span class="mix-sum">$1,000</span><i>Give $25 →</i></a><a class="mix-row" href="#support" data-tier="supporter" data-amount="50"><span class="sw pat-check"></span><b>15 neighbors</b><span class="mix-at">at $50 a month</span><span class="mix-sum">$750</span><i>Give $50 →</i></a><a class="mix-row" href="#support" data-tier="supporter" data-amount="100"><span class="sw pat-wave"></span><b>5 neighbors</b><span class="mix-at">at $100 a month</span><span class="mix-sum">$500</span><i>Give $100 →</i></a><a class="mix-row" href="#support" data-tier="supporter" data-amount="250"><span class="sw pat-gold"></span><b>1 neighbor</b><span class="mix-at">at $250 a month</span><span class="mix-sum">$250</span><i>Give $250 →</i></a></div>
-        <p class="mix-total"><span>111 Starters</span><b>$3,000 a month</b></p>
-      </div>
-      <p class="fine" style="max-width:62ch">Any amount from $5 a month counts. Artists who want to make work here can also <a href="#membership">become members</a>.</p>
-      <div class="head" style="margin-top:clamp(12px,2vw,24px)"><h2 style="font-size:clamp(2.2rem,4.4vw,3.4rem)">Back us without a membership</h2></div>
-      <div class="blocks ways">
-        <div class="block b-pink"><h3>Give monthly</h3><p>Become a Starter from $5 a month, no membership needed. You still get the perks: the founders wall, snail mail art, the member class rate, 15% off and a vote.</p><a class="btn btn--sm" href="#support" data-tier="supporter" data-amount="25">Give monthly</a></div>
-        <div class="block b-mustard"><h3>Give once</h3><p>Make a one-time gift toward rent, artist stipends and materials, through our fiscal sponsor SOMArts.</p><a class="btn btn--sm" href="#contact" data-topic="donate">Ask how to give</a></div>
-        <div class="block b-lav"><h3>Give your time</h3><p>Welcome people at the door, help run an event, join a work day, or add what you can share to the timebank.</p><a class="btn btn--sm" href="#support" data-jump="timebank">Join the timebank</a></div>
-        <div class="block b-cream"><h3>Give in kind</h3><p>We’re building a gear library. Screen printing supplies, sewing machines and notions, tools, music gear and art materials all get used.</p><a class="btn btn--sm" href="#contact" data-topic="inkind">Offer materials</a></div>
-        <div class="block b-green"><h3>Sponsor or partner</h3><p>Organizations and businesses can join as a Partner Org or sponsor a show, a workshop series or a season.</p><a class="btn btn--sm" href="#contact" data-topic="sponsor">Talk to us</a></div>
-      </div>
     </div>
   </section>
 
@@ -1083,14 +1242,140 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
 </section>
 
 <!-- ======================= MEMBERSHIP ======================= -->
+<!-- ======================= ART GYM ======================= -->
+<section data-view="art-gym" hidden>
+  <div class="page-head" style="--f:var(--lime)"><div class="wrap"><div><h1>Art Gym</h1><p class="sub"><span class="label">Open hours, starter spaces, classes, keys</span></p></div><div class="crop blob"><img src="img/painting.webp" alt="An artist painting in front of a neon mural inside the warehouse" loading="lazy" style="object-position:50% 40%"></div></div></div>
+  <div class="bars" aria-hidden="true"></div>
+
+  <section class="field f-cream">
+    <div class="wrap stack">
+      <p class="statement" style="max-width:15ch">Like a gym, but for making art.</p>
+      <p class="lede" style="max-width:60ch">Walk in during open hours and make things. Take an intro class to unlock a space, keep your stuff here with a membership, sell what you make in our shop, and come back for the events that hold it all together. We’re raising the money to open the doors now.</p>
+      <ol class="gym-how">
+        <li><b>1</b><h3>Take an intro class</h3><p>A short, hands-on class for each space. You learn the gear and the house rules, and it unlocks that space during open hours. No experience needed.</p></li>
+        <li><b>2</b><h3>Come during open hours</h3><p>A crew is on the floor every open hour. Drop in with a day pass, or join Open Studio and come as often as you like.</p></li>
+        <li><b>3</b><h3>Keep your stuff here</h3><p>Keyholders get their own key and a storage shelf. Studio renters get a room upstairs.</p></li>
+        <li><b>4</b><h3>Show and sell</h3><p>Members sell prints, zines and more in our shop, and show work at openings and events.</p></li>
+      </ol>
+      <div class="btn-row"><a class="btn btn--solid" href="#home" data-jump="campaign">Count me in</a><a class="btn" href="#membership">See memberships</a></div>
+    </div>
+  </section>
+
+  <section class="field f-lav" id="spaces">
+    <div class="wrap stack">
+      <div class="head"><h2>Starter spaces</h2><span class="cap" style="font-size:1.3rem">Four ways in, all on the first floor but music</span></div>
+      <div class="spaces">
+        <article class="block b-cream space">
+          <span class="space-tag">Printmaking</span>
+          <h3>The print studio</h3>
+          <p>Screen printing and block printing in our own room off the main floor, with its own door.</p>
+          <ul class="ticks"><li>Exposure unit, printing table and drying rack</li><li>Washout booth <span class="soon">Coming</span></li><li>Open print nights with a print host</li></ul>
+          <p class="space-unlock"><b>Unlocks with</b> Intro to Screen Printing</p>
+        </article>
+        <article class="block b-pink space">
+          <span class="space-tag">Music recording</span>
+          <h3>The music room</h3>
+          <p>A rehearsal room upstairs shared by bands and music projects, each with a guaranteed night a week.</p>
+          <ul class="ticks"><li>Shared drum kit, bongos and mixer</li><li>Recording setup <span class="soon">Coming</span></li><li>Book the rest of the week on a shared calendar</li></ul>
+          <p class="space-unlock"><b>Unlocks with</b> a music room orientation</p>
+          <p class="spot-list"><em class="spot-badge" data-spot="music_room" data-label="Music room shares" hidden></em></p>
+        </article>
+        <article class="block b-sky space">
+          <span class="space-tag">Open studio</span>
+          <h3>The open floor</h3>
+          <p>Big tables and room to spread out for drawing, painting, sewing, collage and building.</p>
+          <ul class="ticks"><li>Work tables and stools</li><li>Sewing machines and shared hand tools</li><li>Becomes the event floor on show nights</li></ul>
+          <p class="space-unlock"><b>Unlocks with</b> a studio intro</p>
+        </article>
+        <article class="block b-mustard space">
+          <span class="space-tag">Living room</span>
+          <h3>The living room</h3>
+          <p>Couches, a big table and WiFi at the far end of the vaulted room, next to the bus. Sketch, write, read or get work done.</p>
+          <ul class="ticks"><li>Co-working during open hours</li><li>A shelf of art books and zines</li><li>The place to meet people</li></ul>
+          <p class="space-unlock"><b>Unlocks with</b> nothing: just come in</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="field f-cream">
+    <div class="wrap split" style="align-items:start">
+      <div class="stack" style="gap:18px">
+        <h2 style="font-size:clamp(2.6rem,5vw,4rem)">Open hours</h2>
+        <p class="lede">Staffed hours with a crew on the floor. These are the hours we’re planning around; we’ll confirm them before the doors open.</p>
+        <p class="fine">Events and rentals happen on the days the floor is closed, so a show never takes the floor away from members.</p>
+      </div>
+      <div class="block b-mustard gym-hours">
+        <h3>Staffed open hours</h3>
+        <ul class="ticks hours-fill"><li>Wed–Fri, 4–10 pm</li><li>Sat–Sun, 11 am–7 pm</li></ul>
+        <p class="fine hours-note">Mondays are for rentals. Tuesdays we’re closed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="field f-sky">
+    <div class="wrap stack">
+      <div class="head"><h2>Memberships with storage</h2><a class="btn btn--sm" href="#membership">Join or see details</a></div>
+      <div class="gym-tiers">
+        <div class="block b-cream"><p class="gift-amt"><span data-m="daypass.price">$25</span></p><h3>Day pass</h3><p>Any open day, in any space you’ve unlocked.</p></div>
+        <div class="block b-cream"><p class="gift-amt"><span data-m="openstudio.price">$75</span><small> a month</small></p><h3>Open Studio</h3><p>Every open hour, <span data-m="openstudio.classes" data-unit="class|classes">1 class</span> and <span data-m="openstudio.guests" data-unit="guest pass|guest passes">1 guest pass</span> a month. <em class="spot-badge" data-spot="openstudio" hidden></em></p></div>
+        <div class="block b-lav"><p class="gift-amt"><span data-m="keyholder.price">$200</span><small> a month</small></p><h3>Keyholder</h3><p>Your own key, <b>a storage shelf</b>, first pick on print and music time, <span data-m="keyholder.classes" data-unit="class|classes">4 classes</span> a month. <em class="spot-badge" data-spot="keyholder" hidden></em></p></div>
+        <div class="block b-mustard"><p class="gift-amt">Studios</p><h3>A room of your own</h3><p>Shared and private studios upstairs, month to month. <span class="spot-list"><em class="spot-badge" data-spot="studio_shared" data-label="Shared" hidden></em><em class="spot-badge" data-spot="studio_private" data-label="Private" hidden></em></span></p></div>
+      </div>
+      <p class="fine"><span data-m="community.share" data-fmt="%">25%</span> of Open Studio and Keyholder spots are held at <span data-m="community.off" data-fmt="%">40%</span> off, no proof of income asked. Work trade is open too: hold down the front desk a few hours a week for an Open Studio membership.</p>
+    </div>
+  </section>
+
+  <section class="field f-mustard">
+    <div class="wrap split" style="align-items:start">
+      <div class="stack" style="gap:18px">
+        <h2 style="font-size:clamp(2.6rem,5vw,4rem)">Classes</h2>
+        <p class="lede">Intro classes unlock each space. Skill classes are taught by artists from the neighborhood, who get paid.</p>
+        <p class="fine">Classes are <span data-m="classes.dropin">$45</span> drop-in, or <span data-m="classes.member">$30</span> at the member rate. Open Studio and Keyholder memberships include classes every month.</p>
+      </div>
+      <ul class="class-list">
+        <li><b>Intro to Screen Printing</b><span>Unlocks the print studio</span></li>
+        <li><b>Studio intro</b><span>Unlocks the open floor and shared tools</span></li>
+        <li><b>Music room orientation</b><span>Unlocks the music room</span></li>
+        <li><b>Skill classes</b><span>Block printing, sewing, zines, and whatever members want to teach next</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="field f-pink">
+    <div class="wrap split" style="align-items:start">
+      <div class="stack" style="gap:18px">
+        <span class="label" style="justify-self:start">Coming with the doors</span>
+        <h2 style="font-size:clamp(2.6rem,5vw,4rem)">The shop</h2>
+        <p class="lede">A small shop by the front desk, full of work made here: prints, zines, shirts, totes and small pieces by members. Buying from it pays the artists who made it and keeps the lights on.</p>
+        <p class="fine">Want to sell your work here? Tick “Selling my work in the shop” when you count yourself in.</p>
+      </div>
+      <div class="block b-cream" style="padding:clamp(20px,3vw,30px)">
+        <h3 style="font-size:1.8rem">Events hold it together</h3>
+        <ul class="ticks"><li>Openings and shows on the bus and the walls</li><li>Open print nights</li><li>Member critique nights and happy hours</li><li>Workshops, swaps and mutual aid days</li><li>Shows, raves and parties on the event floor</li></ul>
+        <a class="btn btn--sm" href="#events">See what’s on</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="field f-ink">
+    <div class="wrap stack" style="gap:22px">
+      <p class="statement" style="color:var(--cream);max-width:16ch">Help us open the doors.</p>
+      <p class="lede" style="max-width:58ch">Count yourself in so we know who’s coming and what to open first. Give if you can. Lead gifts and sponsors, let’s talk.</p>
+      <div class="btn-row"><a class="btn btn--solid" href="#home" data-jump="campaign">Count me in</a><a class="btn give-link" href="#contact" data-topic="donate">Give now</a><a class="btn" href="#contact" data-topic="sponsor">Talk about a lead gift</a></div>
+    </div>
+  </section>
+</section>
+
 <section data-view="membership" hidden>
   <div class="page-head" style="--f:var(--pink)"><div class="wrap"><div><h1>Membership</h1><p class="sub"><span class="label">Help us launch an art gym in SF</span></p></div><div class="crop oval"><img src="img/crew.webp" alt="Collective members waving behind the Sucka Free Collective banner" loading="lazy" style="object-position:50% 30%"></div></div></div>
   <div class="bars" aria-hidden="true"></div>
-  <section class="field f-cream" id="art-gym">
+  <section class="field f-cream" id="gym-pricing">
     <div class="wrap split gym-intro">
       <div class="stack">
         <p class="statement" style="max-width:16ch">Help us launch an art gym in SF.</p>
         <p class="lede" style="max-width:56ch">An art gym works like a gym, for making things. Come in during open hours, use the tools, take a class, and keep coming back. Drop in for a day, give monthly to get it off the ground, or join and make it yours.</p>
+        <p class="fine"><a href="#art-gym">New here? See how the art gym works →</a></p>
         <ol class="gym-steps"><li><b>Pick a way in.</b> Sign up below, or apply for work trade.</li><li><b>Take a passport session.</b> We show you around and teach you the tools. No experience needed.</li><li><b>Make work here.</b> Pay monthly. Change or cancel anytime.</li></ol>
       </div>
       <div class="block b-mustard gym-hours">
@@ -1105,7 +1390,7 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
       <div class="head"><h2>Ways in</h2><span class="cap" style="font-size:1.3rem">From a day to the keys</span></div>
       <p class="spots-line" id="spots-line" hidden></p>
       <div class="levels levels--five">
-        <article class="pass" id="card-daypass"><div class="swatch pat-stripe"><span class="label">Day pass</span></div><div class="pass-body"><p class="pass-price"><span data-m="daypass.price">$25</span> <small>a day</small></p><p class="pass-tag">Try it out</p><ul class="ticks"><li>Any staffed open-studio day</li><li>Shared tools you’ve had a passport session on</li><li>Co-working during open hours</li><li>Classes at the <span data-m="classes.dropin">$45</span> drop-in price</li><li class="nudge">An Open Studio membership pays off at <span data-m="breakeven">3</span> visits a month.</li></ul><a class="btn btn--sm" id="daypass-btn" href="#membership" data-jump="art-gym">Pay at the front desk</a></div></article>
+        <article class="pass" id="card-daypass"><div class="swatch pat-stripe"><span class="label">Day pass</span></div><div class="pass-body"><p class="pass-price"><span data-m="daypass.price">$25</span> <small>a day</small></p><p class="pass-tag">Try it out</p><ul class="ticks"><li>Any staffed open-studio day</li><li>Shared tools you’ve had a passport session on</li><li>Co-working during open hours</li><li>Classes at the <span data-m="classes.dropin">$45</span> drop-in price</li><li class="nudge">An Open Studio membership pays off at <span data-m="breakeven">3</span> visits a month.</li></ul><a class="btn btn--sm" id="daypass-btn" href="#membership" data-jump="gym-pricing">Pay at the front desk</a></div></article>
         <article class="pass" id="card-starter"><div class="swatch pat-gold"><span class="label">Starter</span></div><div class="pass-body"><p class="pass-price">From <span data-m="starter.min">$5</span> <small>a month</small></p><p class="pass-tag">Give monthly, no membership</p><ul class="ticks"><li>Classes at the <span data-m="classes.member">$30</span> member rate</li><li>15% off events</li><li>Early invites and a vote each season</li><li>The founders wall, the founders party and snail mail art</li><li class="mini-goal"><span><b class="founding-money">—</b> of $3,000 a month so far</span><span class="drive-bar" aria-hidden="true"><i class="founding-fill"></i></span></li></ul><a class="btn btn--sm" href="#support" data-tier="supporter" data-amount="25">Give monthly</a></div></article>
         <article class="pass" id="card-openstudio"><div class="swatch pat-dots"><span class="label">Open Studio</span></div><div class="pass-body"><p class="pass-price"><span data-m="openstudio.price">$75</span> <small>a month</small></p><p class="pass-tag">Make work here <em class="spot-badge" data-spot="openstudio" hidden></em></p><ul class="ticks"><li>Every staffed open-studio hour</li><li>Shared tools after a passport session</li><li>Co-working during open hours</li><li><span data-m="openstudio.classes" data-unit="class|classes">1 class</span> a month</li><li><span data-m="openstudio.guests" data-unit="guest pass|guest passes">1 guest pass</span> a month</li></ul><a class="btn btn--sm" href="#membership" data-tier="openstudio" data-spot-btn="openstudio">Join Open Studio</a></div></article>
         <article class="pass" id="card-keyholder"><div class="swatch pat-check"><span class="label">Keyholder</span></div><div class="pass-body"><p class="pass-price"><span data-m="keyholder.price">$200</span> <small>a month</small></p><p class="pass-tag">Your own key <em class="spot-badge" data-spot="keyholder" hidden></em></p><ul class="ticks"><li><span class="incl">Everything in Open Studio</span></li><li>Your own key: come in any hour</li><li>A storage shelf</li><li>First pick on print and music room time</li><li><span data-m="keyholder.classes" data-unit="class|classes">4 classes</span> a month</li><li><span data-m="keyholder.guests" data-unit="guest pass|guest passes">2 guest passes</span> a month</li><li>Limited spots. We meet in person first.</li></ul><a class="btn btn--sm" href="#membership" data-tier="keyholder" data-spot-btn="keyholder">Become a Keyholder</a></div></article>
@@ -1180,7 +1465,7 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
         <div class="prose">
           <p class="lede">Year one in the warehouse. We’re asking our people to become Starters: give every month, whatever fits, until together we hit $3,000 a month.</p>
           <p>That gets the print shop and music room open to all, a sound system of our own, and studios working artists can afford. Want to make work here too? See <a href="#membership">memberships</a>.</p>
-          <div class="btn-row"><a class="btn btn--solid" href="#support" data-tier="supporter" data-amount="25">Become a Starter</a><a class="btn" href="#contact" data-topic="donate">Rather give once?</a></div>
+          <div class="btn-row"><a class="btn btn--solid" href="#support" data-tier="supporter" data-amount="25">Become a Starter</a><a class="btn give-link" href="#contact" data-topic="donate">Give once to open the doors</a></div>
         </div>
         <div class="drive" aria-live="polite">
           <p class="drive-num"><b class="founding-money">—</b><span> of $3,000 a month pledged</span></p>
@@ -1212,7 +1497,7 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
       <p class="lede" style="max-width:60ch">You don’t have to make art here to help this place happen. Give monthly, give once, give your time or give gear.</p>
       <div class="blocks ways">
         <div class="block b-pink"><h3>Give monthly</h3><p>Become a Starter from $5 a month, no membership needed. You still get the perks: the founders wall, snail mail art, the member class rate, 15% off and a vote.</p><a class="btn btn--sm" href="#support" data-tier="supporter" data-amount="25">Give monthly</a></div>
-        <div class="block b-mustard"><h3>Give once</h3><p>Make a one-time gift toward rent, artist stipends and materials, through our fiscal sponsor SOMArts.</p><a class="btn btn--sm" href="#contact" data-topic="donate">Ask how to give</a></div>
+        <div class="block b-mustard"><h3>Give once</h3><p>Make a one-time gift toward opening the art gym, through our fiscal sponsor SOMArts.</p><a class="btn btn--sm give-link" href="#contact" data-topic="donate">Give once</a></div>
         <div class="block b-lav"><h3>Give your time</h3><p>Welcome people at the door, help run an event, join a work day, or add what you can share to the timebank.</p><a class="btn btn--sm" href="#support" data-jump="timebank">Join the timebank</a></div>
         <div class="block b-sky"><h3>Give in kind</h3><p>We’re building a gear library. Screen printing supplies, sewing machines and notions, tools, music gear and art materials all get used.</p><a class="btn btn--sm" href="#contact" data-topic="inkind">Offer materials</a></div>
         <div class="block b-green"><h3>Sponsor or partner</h3><p>Organizations and businesses can join as a Partner Org or sponsor a show, a workshop series or a season.</p><a class="btn btn--sm" href="#contact" data-topic="sponsor">Talk to us</a></div>
@@ -1391,6 +1676,10 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
   // Payment links, one per level (Stripe Payment Link, SOMArts page, etc.).
   // Empty means: save the sign-up and the crew emails a payment link.
   var PAY_LINKS = { daypass: '', starter: '', openstudio: '', keyholder: '', partner: '' };
+  // The campaign to open the art gym. GIVE_LINK is the SOMArts giving page; it can also be
+  // set without code through CAMPAIGN_GIVE_URL in Cloudflare (that one wins).
+  // Empty means the give buttons open the contact form with "donate" picked.
+  var GIVE_LINK = '';
 
   MEMBERSHIP.breakeven = Math.ceil(MEMBERSHIP.openstudio.price / MEMBERSHIP.daypass.price);
   function memberPrice(tier, community){
@@ -1412,6 +1701,8 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
     var hours = document.getElementById('open-hours');
     if (hours) hours.innerHTML = MEMBERSHIP.hours.map(function(h){ return '<li>' + h + '</li>'; }).join('');
     var note = document.getElementById('open-hours-note'); if (note) note.textContent = MEMBERSHIP.hoursNote;
+    document.querySelectorAll('.hours-fill').forEach(function(ul){ ul.innerHTML = MEMBERSHIP.hours.map(function(h){ return '<li>' + h + '</li>'; }).join(''); });
+    document.querySelectorAll('.hours-note').forEach(function(el){ el.textContent = MEMBERSHIP.hoursNote; });
     var day = document.getElementById('daypass-btn');
     if (day && PAY_LINKS.daypass) { day.href = PAY_LINKS.daypass; day.target = '_blank'; day.rel = 'noopener'; day.removeAttribute('data-jump'); day.textContent = 'Buy a day pass'; }
   }
@@ -1541,6 +1832,81 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
       .then(function(j){ if (j && j.ok) paintDrive(j); })
       .catch(function(){});
   }
+
+  // ---- campaign: people counted in, money raised, and the founders wall
+  (function(){
+    function usd(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+    function ago(d){
+      var t = Date.parse(d + 'T12:00:00-08:00'); if (!(t > 0)) return '';
+      var days = Math.floor((Date.now() - t) / 864e5);
+      if (days < 1) return 'today'; if (days < 2) return 'yesterday'; if (days < 31) return days + ' days ago';
+      return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8, 10));
+    }
+    function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function setGive(url){
+      if (!/^https:\/\//.test(url || '')) return;
+      document.querySelectorAll('.give-link').forEach(function(a){ a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.removeAttribute('data-topic'); });
+    }
+    function paint(c){
+      if (typeof c.interested === 'number') {
+        document.querySelectorAll('.camp-in').forEach(function(e){ e.textContent = c.interested ? c.interested.toLocaleString('en-US') : ''; });
+        document.querySelectorAll('.camp-in-label').forEach(function(e){ e.textContent = !c.interested ? 'Be one of the first to count yourself in' : c.interested === 1 ? 'person is in so far' : 'people are in so far'; });
+        document.querySelectorAll('.camp-in-short').forEach(function(e){ e.textContent = c.interested > 0 ? ' · ' + c.interested.toLocaleString('en-US') + ' in' : ''; });
+      }
+      var raised = Math.max(0, c.raised || 0), givers = c.givers || 0, goal = c.goal > 0 ? c.goal : 0;
+      var recent = Array.isArray(c.recent) ? c.recent : [], top = Array.isArray(c.top) ? c.top : [];
+      var showMoney = goal > 0 || raised > 0;
+      document.querySelectorAll('.camp-money').forEach(function(e){ e.hidden = !showMoney; });
+      if (!showMoney) return;
+      document.querySelectorAll('.camp-raised').forEach(function(e){ e.textContent = usd(raised); });
+      document.querySelectorAll('.camp-of').forEach(function(e){ e.hidden = !goal; });
+      document.querySelectorAll('.camp-barwrap').forEach(function(e){ e.hidden = !goal; });
+      if (goal) {
+        document.querySelectorAll('.camp-goal').forEach(function(e){ e.textContent = usd(goal); });
+        document.querySelectorAll('.camp-fill').forEach(function(e){ e.style.setProperty('--pct', Math.min(100, raised / goal * 100) + '%'); });
+      }
+      var giverTxt = givers ? 'from ' + givers.toLocaleString('en-US') + (givers === 1 ? ' giver' : ' givers') : '';
+      document.querySelectorAll('.camp-givers').forEach(function(e){ e.textContent = giverTxt; });
+      var endMs = c.end ? Date.parse(c.end + 'T23:59:59-08:00') : NaN;
+      document.querySelectorAll('.camp-days').forEach(function(e){
+        if (!(endMs > 0) || !goal) { e.hidden = true; return; }
+        var left = Math.ceil((endMs - Date.now()) / 864e5);
+        e.textContent = (giverTxt ? ' · ' : '') + (left > 1 ? left + ' days left' : left === 1 ? 'Last day' : 'The campaign has closed. Thank you');
+        e.hidden = false;
+      });
+      // the newest three in the campaign band
+      document.querySelectorAll('.camp-recent').forEach(function(ul){
+        ul.textContent = '';
+        recent.slice(0, 3).forEach(function(g){
+          var li = el('li'); li.appendChild(el('b', '', g.name));
+          li.appendChild(el('span', '', (g.amount != null ? usd(g.amount) + ' · ' : '') + ago(g.date)));
+          ul.appendChild(li);
+        });
+      });
+      // the founders wall
+      var sec = document.getElementById('givers'); if (!sec) return;
+      sec.hidden = !recent.length;
+      if (!recent.length) return;
+      var stat = sec.querySelector('.wall-stat');
+      if (stat) stat.textContent = usd(raised) + ' raised ' + giverTxt + (goal ? ', toward ' + usd(goal) : '') + '. Every name here helped open the doors.';
+      var topBox = sec.querySelector('.wall-top'), topList = sec.querySelector('.wall-top-list');
+      topList.textContent = '';
+      topBox.hidden = top.length < 2;
+      top.forEach(function(g){ var li = el('li'); li.appendChild(el('b', '', usd(g.amount))); li.appendChild(document.createTextNode(g.name)); topList.appendChild(li); });
+      var wall = sec.querySelector('.wall'); wall.textContent = '';
+      recent.forEach(function(g){
+        var li = el('li'); li.appendChild(el('span', 'wall-name', g.name));
+        var meta = el('span', 'wall-meta'); if (g.amount != null) meta.appendChild(el('b', '', usd(g.amount)));
+        meta.appendChild(document.createTextNode(ago(g.date))); li.appendChild(meta);
+        if (g.message) li.appendChild(el('p', 'wall-msg', '“' + g.message + '”'));
+        wall.appendChild(li);
+      });
+    }
+    setGive(GIVE_LINK);
+    fetch('/api/campaign', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ if (j && j.ok) { paint(j); setGive(j.give_url); } })
+      .catch(function(){});
+  })();
   loadDrive();
 
   var amountField = document.getElementById('join-amount-field'), amount = document.getElementById('join-amount'), orgField = document.getElementById('join-org-field');
@@ -1758,6 +2124,15 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
     f.addEventListener('input', sync); f.addEventListener('submit', sync, true);
   })();
   signup('timebank-form', 'tb-status');
+  (function(){ // art gym interest: what they'd come for goes into one field
+    var f = document.getElementById('gym-form'); if (!f) return;
+    var sync = function(){
+      var picks = Array.prototype.slice.call(f.querySelectorAll('.gym-wants input:checked')).map(function(c){ return c.value; });
+      document.getElementById('gym-skills').value = picks.length ? 'Art gym: ' + picks.join(', ') : 'Art gym';
+    };
+    f.addEventListener('change', sync); f.addEventListener('submit', sync, true);
+  })();
+  signup('gym-form', 'gym-status');
 
   // ---------- the pill ----------
   // Turned off for now. Set PILL_ON to true to bring the floating sign-up banner back.
