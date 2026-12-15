@@ -224,6 +224,10 @@ a.crop:hover img,a:hover>.crop img{transform:scale(1.04)}
 @media (max-width:820px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .quote{font-family:var(--narrow);font-stretch:62%;font-weight:800;text-transform:uppercase;font-size:clamp(3rem,8vw,6.5rem);line-height:.86}
 .crew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,22px)}
+@media (min-width:1000px){.crew{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.crew-photo{aspect-ratio:4/3;margin:-22px -22px 6px;border-bottom:2px solid var(--ink);overflow:hidden}
+.crew-photo:has(img){background:var(--ink)}
+.crew-photo img{display:block;width:100%;height:100%;object-fit:cover}
 @media (max-width:820px){.crew{grid-template-columns:1fr}}
 
 /* membership passes detail */
@@ -1005,10 +1009,11 @@ dialog.more::backdrop{background:rgba(11,11,11,.55)}
       <p class="lede" style="max-width:60ch">The warehouse is the creative home of about 20 Bay Area rooted artists. Ten of us share cooperative leadership as the core team, and our leadership is mostly people of color, women and queer people.</p>
       <ul class="tags"><li>Mey L.</li><li>Mitty</li><li>Adam T.</li><li>Ale R.</li><li>Angie A.</li><li>Evelyn M.</li><li>Georgia C.</li><li>Jacque</li><li>Adiel</li><li>Dante G.</li></ul>
       <div class="crew">
-        <div class="block b-sky"><h3>Alejandra Rubio</h3><p class="cap">Printmaking lead</p><p>Printmaker, cultural curator and community advocate from San Francisco. Ale leads our printmaking and screen printing space and is a tireless advocate for the Bayview, where she lives.</p></div>
-        <div class="block b-tomato"><h3>Adam Traore, A-1</h3><p class="cap">Music and build</p><p>Local hip hop legend and our resident handyman. Adam is helping us create an accessible venue through his music network and his carpentry.</p></div>
-        <div class="block b-lav"><h3>Meymey Lee</h3><p class="cap">Operations</p><p>Born and raised San Franciscan dedicated to celebrating our shared values across communities. Meymey supports the operations and administration of an active arts space, and co-leads our resilience network.</p></div>
-        <div class="block b-mustard"><h3>Dante Garcia</h3><p class="cap">Resource sharing network lead</p><p>Leads our resource sharing network: the shared gear, skills and contacts we track on Community Gearbox.</p></div>
+        <div class="block b-sky"><div class="crew-photo"><img src="img/crew-ale.webp" alt="Alejandra Rubio in a floral dress, leaning on a brick wall by a storefront" loading="lazy" width="900" height="675"></div><h3>Alejandra Rubio</h3><p class="cap">Printmaking lead</p><p>Printmaker, cultural curator and community advocate from San Francisco. Ale teaches art, activism and mixed media, curates shows for local artists with Arte Unidos, and leads our printmaking and screen printing space.</p></div>
+        <div class="block b-pink"><div class="crew-photo"><img src="img/crew-angie.webp" alt="Angie Aguilera smiling in a Sucka Free tee on a hilltop above San Francisco" loading="lazy" width="900" height="675"></div><h3>Angie Aguilera</h3><p class="cap">Music</p><p>Guitar player and singer, born and raised in San Francisco. A fourth-generation San Franciscan and a musician for over 25 years, Angie brings deep love for the Bay and its queer and BIPOC communities.</p></div>
+        <div class="block b-tomato"><div class="crew-photo pat-check" aria-hidden="true"></div><h3>Adam Traore, A-1</h3><p class="cap">Music and build</p><p>Local hip hop legend and our resident handyman. Adam is helping us create an accessible venue through his music network and his carpentry.</p></div>
+        <div class="block b-lav"><div class="crew-photo pat-stripe" aria-hidden="true"></div><h3>Meymey Lee</h3><p class="cap">Operations</p><p>Born and raised San Franciscan dedicated to celebrating our shared values across communities. Meymey supports the operations and administration of an active arts space, and co-leads our resilience network.</p></div>
+        <div class="block b-mustard"><div class="crew-photo pat-dots" aria-hidden="true"></div><h3>Dante Garcia</h3><p class="cap">Resource sharing network lead</p><p>Leads our resource sharing network: the shared gear, skills and contacts we track on Community Gearbox.</p></div>
       </div>
       <div class="head" style="margin-top:12px"><h2 style="font-size:clamp(2rem,4vw,3rem)">Friends of the space</h2></div>
       <ul class="tags"><li>SOMArts</li><li>Bateria Batuki</li><li>826 Valencia</li><li>Unity Fest</li><li>Carnaval San Francisco</li><li>San Francisco Rising</li><li>Common Humanity Collective</li><li>Kayaks Unlimited</li></ul>
