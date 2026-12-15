@@ -130,7 +130,8 @@ export default {
         return json(await foundingStats(env), 200, { 'Cache-Control': 'public, max-age=30' });
       }
       if (path === '/api/campaign') {
-        return json(campaignStats(env), 200, { 'Cache-Control': 'public, max-age=60' });
+        await ensureSchema(env);
+        return json(await campaignStats(env), 200, { 'Cache-Control': 'public, max-age=30' });
       }
       if (path === '/api/spots') {
         await ensureSchema(env);
@@ -198,7 +199,7 @@ async function handleSignup(request, env, ctx) {
     await env.DB.prepare(
       `UPDATE signups SET source = ?2,
          name = CASE WHEN name IS NULL OR name = '' THEN ?3 ELSE name END,
-         skills = CASE WHEN skills IS NULL OR skills = '' THEN ?4 ELSE skills END
+         skills = CASE WHEN skills IS NULL OR skills = '' THEN ?4 WHEN ?4 = '' THEN skills ELSE substr(skills || ' | ' || ?4, 1, 300) END
        WHERE email = ?1`
     ).bind(email, had.concat(row.source).join(', ').slice(0, 200), row.name, row.skills).run();
     ctx.waitUntil(sendToSheet(env, row));
@@ -224,18 +225,27 @@ async function foundingCount(env) {
   return r.n + (Number(env.FOUNDING_OFFSET) > 0 ? Math.floor(Number(env.FOUNDING_OFFSET)) : 0);
 }
 
-// ------------------------------------------------ the one-time campaign
-// One-time gifts go through SOMArts, so the site can't count them. The crew
-// types the running total into CAMPAIGN_RAISED (whole dollars) as reports and
-// checks come in. CAMPAIGN_GOAL and CAMPAIGN_END (YYYY-MM-DD) set the goal and
-// the last day; CAMPAIGN_GIVE_URL is the SOMArts giving page, once there is one.
+// ---------------------------------------------- the campaign to open the art gym
+// People count themselves in with the "Count me in" form (source "art-gym" on
+// the email list); CAMPAIGN_INTEREST_OFFSET adds paper sign-ups. One-time gifts
+// go through SOMArts, so the site can't count them: once the team sets a goal,
+// CAMPAIGN_GOAL (whole dollars) turns on the dollar bar and the crew types the
+// running total into CAMPAIGN_RAISED. CAMPAIGN_END (YYYY-MM-DD) adds a days-left
+// count. CAMPAIGN_GIVE_URL is the SOMArts giving page, once there is one.
 
-function campaignStats(env) {
-  const goal = whole(env.CAMPAIGN_GOAL) || 25000;
-  const raised = whole(env.CAMPAIGN_RAISED) || 0;
-  const end = /^\d{4}-\d{2}-\d{2}$/.test(String(env.CAMPAIGN_END || '').trim()) ? String(env.CAMPAIGN_END).trim() : '2027-03-10';
+async function campaignStats(env) {
+  const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM signups WHERE source LIKE '%art-gym%'").first();
+  const goal = whole(env.CAMPAIGN_GOAL) || null;
+  const end = /^\d{4}-\d{2}-\d{2}$/.test(String(env.CAMPAIGN_END || '').trim()) ? String(env.CAMPAIGN_END).trim() : null;
   const give = String(env.CAMPAIGN_GIVE_URL || '').trim();
-  return { ok: true, goal, raised, end, give_url: /^https:\/\//.test(give) ? give : '' };
+  return {
+    ok: true,
+    interested: r.n + (whole(env.CAMPAIGN_INTEREST_OFFSET) || 0),
+    goal,
+    raised: goal ? whole(env.CAMPAIGN_RAISED) || 0 : null,
+    end,
+    give_url: /^https:\/\//.test(give) ? give : '',
+  };
 }
 
 // A whole number from a variable, or null when it's blank or not a number.

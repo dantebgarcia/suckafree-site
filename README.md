@@ -64,20 +64,38 @@ Also on the page: the community rate (25% of Open Studio and Keyholder spots at 
 
 On `/admin`, set each person's status to **paying** once their payment is set up, or **cancelled** to take them off the counts. **Add a member by hand** (above the members table) is for people who joined in person.
 
-### The $25,000 campaign (home page)
+### The campaign and the Art Gym page
 
-The home page leads with the campaign to open the art gym: $25,000 by the mural opening on March 10, 2027, given once through SOMArts. In order: the campaign band (progress bar, days left, next milestone), **Open now** (rent the space, host a workshop, studios and music room with spots left, book the bus, events), the welcome, What we're building (with the art gym prices), **What $25,000 unlocks** (six milestones marked Done / Next up), **Giving levels**, then the proof, next stops, press and Instagram. The Starter drive ($3,000 a month) now lives on the Support and Membership pages only.
+**Home page** leads with the campaign to open the art gym, in this order:
+- the campaign band, with the **Count me in** form and a count of people in
+- **Open now** (rent the space, host a workshop, studios and music room with spots left, book the bus, events)
+- the welcome, and What we're building (with the art gym prices)
+- **What opening takes** (six needs, no dollar amounts)
+- **Ways to give** (any amount to $500, plus "Lead gifts: let's talk")
+- the proof, next stops, press and Instagram
 
-One-time gifts go through SOMArts, so the site can't count them. Set these in Cloudflare (type **Text**); the numbers come from `GET /api/campaign`.
+The Starter drive ($3,000 a month) lives on the Support and Membership pages.
+
+**Art Gym page** (`#art-gym`), reached from the home page, the hero and the Membership page:
+- how it works: intro class, open hours, storage, show and sell
+- the four starter spaces: printmaking, music recording, open studio, living room, each with the class that unlocks it
+- open hours (from `MEMBERSHIP.hours`)
+- memberships with storage, with spots left
+- classes
+- the shop and events
+- a closing ask
+
+**Count me in** saves to the email list with source `art-gym`, and what people tick goes in the skills field (for example "Art gym: printmaking, selling my work"). It shows up in `/admin`, the CSV and the sheet like any other sign-up.
+
+`GET /api/campaign` returns the count and, once set, the money. Set these in Cloudflare (type **Text**):
 
 | Variable | Starting value | What it is |
 | --- | --- | --- |
-| `CAMPAIGN_RAISED` | 0 | The running total in whole dollars. Update it as SOMArts reports and checks come in (weekly is enough). |
-| `CAMPAIGN_GOAL` | 25000 | The goal. |
-| `CAMPAIGN_END` | 2027-03-10 | The last day, `YYYY-MM-DD`. The days-left count runs to the end of this day, Pacific time. |
+| `CAMPAIGN_INTEREST_OFFSET` | blank | People who signed up on paper, added to the count. |
+| `CAMPAIGN_GOAL` | blank | Whole dollars. Blank hides the dollar bar; set it once the team picks the goal. |
+| `CAMPAIGN_RAISED` | blank | The running total in whole dollars, typed in from SOMArts reports. Only shows when a goal is set. |
+| `CAMPAIGN_END` | blank | Last day, `YYYY-MM-DD`. Adds a days-left count under the dollar bar. |
 | `CAMPAIGN_GIVE_URL` | blank | The SOMArts giving page (must start with `https://`). Blank means every give button opens the contact form with "donate" picked. |
-
-The milestone amounts and names are in `MILESTONES` next to `PAY_LINKS` in `public/index.html`; the ticks on the bar and the "What $25,000 unlocks" list are in the home page markup. Change all three together. The plan behind them (budget, giving levels, timeline, decisions) is in the team's campaign plan doc.
 
 ### Spots left
 
