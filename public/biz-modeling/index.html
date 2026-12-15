@@ -183,6 +183,13 @@ footer{color:var(--muted);font-size:14px}
 @media(max-width:420px){.levers{grid-template-columns:minmax(0,1fr)}}
 .levers .panel{container-type:inline-size;align-content:start}
 .ins1{display:grid;gap:8px}
+.keyl{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)}
+@media(max-width:900px){.keyl{grid-template-columns:minmax(0,1fr)}}
+#keymodes{margin-bottom:12px}
+.keyrules{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+.tscroll{overflow-x:auto}
+#key-compare tr.on td{font-weight:700;background:var(--soft,rgba(0,0,0,.05))}
+#key-compare button{font:inherit;font-size:13px;padding:4px 10px;border:1.5px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer;min-height:32px}
 @container (max-width:270px){.levers .panel .in{grid-template-columns:minmax(0,1fr);gap:4px}.levers .panel .in input{max-width:160px}}
 .capgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(max-width:760px){.capgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -261,6 +268,18 @@ footer{color:var(--muted);font-size:14px}
     <div class="legend"><span><i style="background:var(--mag)"></i>Classes included</span><span><i style="background:var(--k-ins)"></i>Supplies and card fees</span><span><i style="background:var(--good)"></i>Left for staff and the building</span></div>
   </section>
 
+  <section aria-labelledby="h-keys">
+    <div class="sec-h"><h2 id="h-keys">Key options</h2><p class="note">Compare ways to price a key. The option you pick sets the Keyholder card, the caps and the month.</p></div>
+    <div class="seg" role="group" aria-label="Key option" id="keymodes"></div>
+    <div class="levers keyl">
+      <div class="panel"><h3 id="key-h">Prices and people</h3><div class="ins1" id="ins-keys"></div></div>
+      <div class="panel keyres"><h3>What it brings in</h3><div id="key-rows"></div><p class="small" id="key-note"></p></div>
+      <div class="panel"><h3>Event nights and 24/7</h3><p class="small">The building is also the event space, so “24/7” really means any hour except posted event nights. Say so on every key tier and in the keyholder agreement:</p>
+        <ul class="small keyrules"><li>Event and rental nights go on a shared calendar at least two weeks ahead.</li><li>On those nights, keyholders can use upstairs studios and storage but not the event floor.</li><li>Keyholders get in free or at a discount to events on their nights.</li><li>Cap full buyouts on open-studio days (say, one a month) and post them a month ahead.</li></ul></div>
+    </div>
+    <div class="panel"><h3>All four options side by side</h3><div class="tscroll"><table id="key-compare"></table></div><p class="small">Uses the same counts for each option. Option C has no key-only tier, so key-only members drop out of it.</p></div>
+  </section>
+
   <section aria-labelledby="h-adj">
     <div class="sec-h"><h2 id="h-adj">The big levers</h2><p class="note">The main numbers behind studios, classes, staff, drop-ins, partners and the community rate. Rentals, events and building costs stay at the full model's numbers.</p></div>
     <div class="levers">
@@ -307,6 +326,13 @@ const IN=[
  ["r_price","Average starter gift",25,1,"$","estimate","Any amount from $5"],["r_n","Starters",60,1,"","estimate","Giving monthly, not buying a membership"],["r_cr","Classes included",0,1,"","estimate",""],
  ["dt_price","Open Studio price",75,5,"$","docs","Crew meeting: $75–100"],["dt_n","Open Studio members",45,1,"","estimate",""],["dt_cr","Classes included",1,1,"","estimate",""],
  ["no_price","Keyholder price",200,5,"$","docs","Dec 8 audit: about $200 for keys"],["no_n","Keyholders",15,1,"","estimate",""],["no_cr","Classes included",4,1,"","estimate",""],["no_cap","Keyholder spots",0,1,"","estimate","0 = not set yet"],["key_store","Keyholder storage spots",15,1,"","docs","Room notes: storage fits 15–20"],
+ ["k1_price","Key only",150,5,"$","estimate","24/7 access, no storage"],["k1_n","Key-only members",6,1,"","estimate",""],
+ ["k2_price","Key + locker",200,5,"$","docs","Dec 8 audit: about $200 for keys"],["k2_n","Key + locker members",8,1,"","estimate",""],
+ ["k3_price","Key + bay",275,5,"$","estimate","A shelf bay or cage for big projects"],["k3_n","Key + bay members",2,1,"","estimate",""],
+ ["bay_units","Space one bay takes",2.5,0.5,"lockers","estimate","Measure before selling bays"],
+ ["key_add","Key add-on",75,5,"$","estimate","On top of Open Studio"],["lock_add","Locker add-on",50,5,"$","estimate","Anyone can add one"],["bay_add","Bay add-on",125,5,"$","estimate",""],
+ ["os_lock_n","Open Studio members with a locker, no key",2,1,"","estimate",""],
+ ["c1_price","Keyholder: key + locker",175,5,"$","estimate",""],["c2_price","Keyholder Plus: key + bay",275,5,"$","estimate",""],
  ["wt_n","Work-traders",4,1,"","estimate","Free membership for front desk shifts"],["wt_hrs","Front desk hours each a week",4,1,"h","estimate",""],["wt_max","Share of open hours work trade can cover",50,5,"%","estimate","A paid lead still opens and closes"],
  ["po_price","Partner Org price",200,10,"$","estimate",""],["po_n","Partner orgs",2,1,"","estimate",""],
  ["comm_share","Spots on the community rate",25,5,"%","estimate","Open Studio and Keyholder"],["comm_disc","Community rate discount",40,5,"%","estimate",""],
@@ -340,13 +366,27 @@ const IN=[
 ];
 const META={},DEF={};
 IN.forEach(([k,l,d,st,u,src,n])=>{META[k]={l,st,u,src,n};DEF[k]=d;});
-DEF.repay=true;DEF.g_staff=2;
+DEF.repay=true;DEF.g_staff=2;DEF.key_mode="one";
 let S={},SCHED={},PLAN="core";
 const MONTHS=Array.from({length:24},(_,i)=>["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][i%12]+" "+(i<12?"27":"28"));
 
 function applyPlan(p){PLAN=p;const P=PLANS[p];SCHED=JSON.parse(JSON.stringify(P.sched));S.second_hrs=P.second_hrs;S.mgr_hrs=P.mgr_hrs;S.clean_hrs=P.clean_hrs;}
 function resetAll(){S=Object.assign({},DEF);applyPlan("core");}
 resetAll();
+
+// ---------- Key options ----------
+const KEYMODES={one:"One tier (today)",tiers:"A · Three key tiers",addons:"B · Key and storage add-ons",two:"C · Two tiers"};
+function keyMix(s,mode){mode=mode||s.key_mode||"one";
+  let rows;
+  if(mode==="tiers")rows=[{name:"Key only",price:s.k1_price,n:s.k1_n,u:0,key:true},{name:"Key + locker",price:s.k2_price,n:s.k2_n,u:1,key:true},{name:"Key + bay",price:s.k3_price,n:s.k3_n,u:s.bay_units,key:true}];
+  else if(mode==="addons"){const b=s.dt_price+s.key_add;rows=[{name:"Open Studio + key",price:b,n:s.k1_n,u:0,key:true},{name:"Open Studio + key + locker",price:b+s.lock_add,n:s.k2_n,u:1,key:true},{name:"Open Studio + key + bay",price:b+s.bay_add,n:s.k3_n,u:s.bay_units,key:true},{name:"Locker add-on, no key",price:s.lock_add,n:s.os_lock_n,u:1,key:false}];}
+  else if(mode==="two")rows=[{name:"Keyholder: key + locker",price:s.c1_price,n:s.k2_n,u:1,key:true},{name:"Keyholder Plus: key + bay",price:s.c2_price,n:s.k3_n,u:s.bay_units,key:true}];
+  else{const away=s.key_mode&&s.key_mode!=="one"&&s.one_n!=null;rows=[{name:"Keyholder: key + storage shelf",price:away?s.one_price:s.no_price,n:away?s.one_n:s.no_n,u:1,key:true}];}
+  const keyRows=rows.filter(r=>r.key),NO=keyRows.reduce((a,r)=>a+r.n,0),keyRev=keyRows.reduce((a,r)=>a+r.n*r.price,0);
+  const addon=rows.filter(r=>!r.key).reduce((a,r)=>a+r.n*r.price,0),units=rows.reduce((a,r)=>a+r.n*r.u,0);
+  return {mode,rows,NO,keyRev,addon,units,avg:NO>0?keyRev/NO:(keyRows[0]?keyRows[0].price:0),from:Math.min(...keyRows.map(r=>r.price))};}
+function withKeys(s,mode){const k=keyMix(s,mode);if(k.mode==="one")return Object.assign({},s,{no_n:k.NO,no_price:k.avg,addon_rev:0});return Object.assign({},s,{no_n:k.NO,no_price:k.avg,addon_rev:k.addon});}
+function applyKeys(){if(S.key_mode&&S.key_mode!=="one"){const k=keyMix(S);S.no_n=k.NO;S.no_price=Math.round(k.avg*100)/100;S.addon_rev=k.addon;}else S.addon_rev=0;}
 
 // ---------- Model ----------
 function openHours(sc){let h=0,d=0;DAYS.forEach(k=>{const x=sc[k];if(x[0]==="open"){h+=Math.max(0,x[2]-x[1]);d++;}});return {h,d};}
@@ -355,8 +395,8 @@ function model(s,sc,o){
   const {h:oh,d:od}=openHours(sc);
   const R=s.r_n*f,DT=s.dt_n*f,NO=s.no_n*f,PO=s.po_n;
   const comm=1-(s.comm_share/100)*(s.comm_disc/100);
-  const dues={r:R*s.r_price*k,dt:DT*s.dt_price*k*comm,no:NO*s.no_price*k*comm,po:PO*s.po_price*k};
-  const duesT=dues.r+dues.dt+dues.no+dues.po;
+  const dues={r:R*s.r_price*k,dt:DT*s.dt_price*k*comm,no:NO*s.no_price*k*comm,po:PO*s.po_price*k,ad:(s.addon_rev||0)*k};
+  const duesT=dues.r+dues.dt+dues.no+dues.po+dues.ad;
   const commCost=(DT*s.dt_price+NO*s.no_price)*k*(1-comm);
   const issued=R*s.r_cr+DT*s.dt_cr+NO*s.no_cr,used=issued*s.cl_use/100;
   const extra=(R+DT+NO)*s.cl_extra,drop=s.cl_drop_n,seats=used+extra+drop;
@@ -424,6 +464,7 @@ function buildInputs(){
   fill("ins-po",["po_price","po_n"]);
   fill("ins-comm",["comm_share","comm_disc"]);
   fill("ins-caps",["conc","key_store","wt_hrs","wt_max"]);
+  buildKeyInputs();
 }
 function syncInputs(){document.querySelectorAll("[data-key]").forEach(el=>{const k=el.dataset.key;if(el.type==="checkbox")el.checked=!!S[k];else if(document.activeElement!==el)el.value=S[k];});}
 const STAFFKEYS=["second_hrs","mgr_hrs","clean_hrs"];
@@ -497,7 +538,7 @@ function renderPlans(){if(!$("plan-table"))return;
 const TIERS=[
  {id:"r",name:"Starter",sub:"Gives monthly · not buying a membership",floor:false,perks:["Any amount from $5; priced here at the average gift","Member rate on classes","15% off events","Early invites and a vote each season"]},
  {id:"dt",name:"Open Studio",sub:"Every staffed open-studio hour",floor:true,perks:["Every staffed open-studio hour","Shared tools after a passport session","Co-working during open hours","One guest pass a month"]},
- {id:"no",name:"Keyholder",sub:"Keys to the space",floor:true,prem:true,perks:["Everything in Open Studio","Own key: come in any hour","Storage shelf","First pick on print and music room blocks","Two guest passes a month"]},
+ {id:"no",name:"Keyholder",sub:"Keys to the space",floor:true,prem:true,perks:["Everything in Open Studio","Own key: any hour, except posted event nights","Storage shelf","First pick on print and music room blocks","Two guest passes a month"]},
 ];
 function spots(id){const m=model(S,SCHED);
   if(id==="no"){const c=caps(m);return `<div class="pill ${S.no_n>c.kh?"crit":S.no_n>=c.kh?"warn":"good"}">${Math.round(S.no_n)} of ${c.kh} key spots</div>`;}if(false)return S.no_cap>0?`<div class="pill ${S.no_n>=S.no_cap?"crit":S.no_cap-S.no_n<=3?"warn":"good"}">${Math.max(0,S.no_cap-Math.round(S.no_n))} of ${S.no_cap} key spots open</div>`:`<div class="small">Key spots: set a number below to show spots left.</div>`;
@@ -521,17 +562,19 @@ function dpCard(){const m=model(S,SCHED),p=S.dp_price,fees=p*(S.proc+S.fs)/100,l
     <div class="cin">${["dp_price","dp_n"].map(inp).join("")}</div></article>`;}
 function renderCards(){
   const keep=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#cards");
-  const arr=TIERS.map(t=>{const p=S[t.id+"_price"],cr=S[t.id+"_cr"],c=contrib(S,p,cr,t.floor);
+  const km=keyMix(S),multi=S.key_mode&&S.key_mode!=="one";
+  const arr=TIERS.map(t=>{const kc=t.id==="no"&&multi,p=kc?km.from:S[t.id+"_price"],cr=S[t.id+"_cr"],c=contrib(S,p,cr,t.floor);
     let holes="";for(let i=0;i<Math.max(cr,0)&&i<12;i++)holes+=`<span class="hole on"></span>`;
     holes+=cr>0?`<span>${cr} class${cr===1?"":"es"} a month</span>`:`<span>Classes at $${S.cl_mem} member rate</span>`;
     const w=v=>Math.max(0,v)/Math.max(1,p)*100;
     return `<article class="card${t.prem?" prem":""}"><div><div class="nm">${t.name}</div><div class="sub">${t.sub}</div></div>
-      <div class="pr">$${p}<small> / month</small></div><div class="holes">${holes}</div>
-      <ul>${t.perks.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="pr">${kc?"<small>from </small>":""}$${p}<small> / month</small></div><div class="holes">${holes}</div>
+      <ul>${(kc?["Everything in Open Studio","Own key: any hour, except posted event nights",...km.rows.filter(r=>r.key).map(r=>`${r.name}: $${r.price}`),"First pick on print and music room blocks"]:t.perks).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       <div class="split" title="Classes ${money(c.cls)} · supplies and fees ${money(c.fees)} · left ${money(c.left)}"><span style="width:${w(c.cls)}%;background:var(--mag)"></span><span style="width:${w(c.fees)}%;background:var(--k-ins)"></span><span style="width:${w(c.left)}%;background:var(--good)"></span></div>
       <div class="small">${money(c.left)} of each full-price membership goes to staff and the building${c.cls>0?`; included classes cost about ${money(c.cls)}`:""}.</div>
       ${spots(t.id)}
-      <div class="cin">${(t.id==="r"?["price","n"]:["price","n","cr"]).map(f=>inp(t.id+"_"+f)).join("")}</div></article>`;});arr.unshift(dpCard());const html=arr.join("")+wtCard();
+      ${kc?`<div class="small">${KEYMODES[S.key_mode]}: prices and counts are set in Key options below.</div>`:""}
+      <div class="cin">${(t.id==="r"?["price","n"]:kc?["cr"]:["price","n","cr"]).map(f=>inp(t.id+"_"+f)).join("")}</div></article>`;});arr.unshift(dpCard());const html=arr.join("")+wtCard();
   if(!keep)$("cards").innerHTML=html;
 }
 
@@ -562,7 +605,7 @@ function renderMonth(m,sv){
   const pc=sv.priceChange;
   $("month-note").innerHTML=`Payroll is ${pct(m.payroll/m.costT)} of costs and memberships bring in ${pct(m.duesT/Math.max(1,m.incT))} of income. `+
     (isFinite(pc)?(pc>0?`To break even with today's members, raise every membership price by about <b>${Math.ceil(pc*100)}%</b>.`:`With today's members, prices could drop about ${Math.floor(-pc*100)}% and still break even.`):"");
-  const ti=[["Starters",m.dues.r],["Open Studio members",m.dues.dt],["Keyholders",m.dues.no],["Partner orgs",m.dues.po],["Classes",m.clsRev],["Day passes",m.dpRev],["Studios and music room",m.studios],["Rentals",m.rentals],["Events, net",m.events],["Other gifts and sponsors",S.sup]];
+  const ti=[["Starters",m.dues.r],["Open Studio members",m.dues.dt],["Keyholders",m.dues.no],...(m.dues.ad>0?[["Locker add-ons, no key",m.dues.ad]]:[]),["Partner orgs",m.dues.po],["Classes",m.clsRev],["Day passes",m.dpRev],["Studios and music room",m.studios],["Rentals",m.rentals],["Events, net",m.events],["Other gifts and sponsors",S.sup]];
   $("t-inc").innerHTML=`<thead><tr><th>Income</th><th class="r">Per month</th></tr></thead><tbody>${ti.map(r=>`<tr><td>${r[0]}</td><td class="r">${money(r[1])}</td></tr>`).join("")}<tr class="tot"><td>Total</td><td class="r">${money(m.incT)}</td></tr></tbody>`+
     (m.commCost>0?`<caption style="caption-side:bottom;text-align:left" class="small">Dues already include ${money(m.commCost)} of community-rate discounts.</caption>`:"");
   const tc=[["Building",m.fixed],["Payroll",m.payroll],["Instructors",m.instr],["Class materials",m.mats],["Supplies",m.cons],["Added insurance",S.ins],["Equipment reserve",S.reserve],["Software",S.soft],["Card processing",m.proc],["Fiscal sponsor fee",m.fs]];
@@ -630,7 +673,8 @@ function caps(m){
   const fl=(have,p)=>p>0?Math.max(0,Math.floor(have+left/p)):0;
   const wtHours=S.wt_hrs>0?Math.floor(m.floorH*S.wt_max/100/S.wt_hrs):0;
   const khFloor=fl(S.no_n,per.kh);
-  return {budget,use,used,left,per,os:fl(S.dt_n,per.os),kh:Math.min(S.key_store,khFloor),khFloor,wt:Math.min(wtHours,fl(S.wt_n,per.wt)),wtHours,dp:fl(S.dp_n,per.dp),
+  const km=keyMix(S);
+  return {budget,use,used,left,per,os:fl(S.dt_n,per.os),kh:S.key_mode&&S.key_mode!=="one"?khFloor:Math.min(S.key_store,khFloor),khFloor,km,wt:Math.min(wtHours,fl(S.wt_n,per.wt)),wtHours,dp:fl(S.dp_n,per.dp),
     slots:placeClasses(SCHED,999,S.cl_len).placed.length,evDays:DAYS.filter(d=>SCHED[d][0]!=="open")};
 }
 function renderCaps(m){
@@ -646,12 +690,37 @@ function renderCaps(m){
   const ev=c.evDays.length;
   $("capgrid").innerHTML=
     tile("Open Studio members",S.dt_n,c.os,`Set by staffed hours and floor space: each visits about ${S.v_dt} times a week for ${S.vh} hours.`,"var(--sky)","dt_n",1)+
-    tile("Keyholders",S.no_n,c.kh,`Storage fits ${S.key_store}; the floor allows ${c.khFloor}. About 40% of their visits are after hours.`,"var(--owl)","no_n",1)+
+    (S.key_mode&&S.key_mode!=="one"
+      ?tile("Keyholders",S.no_n,c.kh,`The floor allows ${c.khFloor}. Key-only members don't use storage, so storage no longer caps keys. Change counts in Key options.`,"var(--owl)")+
+       tile("Storage spaces used",c.km.units,S.key_store,`Lockers count as 1, bays as ${S.bay_units}. The Split Level Room and upstairs closet fit about ${S.key_store}.`,"var(--owl)")
+      :tile("Keyholders",S.no_n,c.kh,`Storage fits ${S.key_store}; the floor allows ${c.khFloor}. About 40% of their visits are after hours.`,"var(--owl)","no_n",1))+
     tile("Work-traders",S.wt_n,c.wt,`${S.wt_hrs}-hour front desk shifts covering up to ${S.wt_max}% of ${n1(m.floorH)} floor hours fit ${c.wtHours} people.`,"var(--good)","wt_n",1)+
     tile("Day passes a month",S.dp_n,c.dp,`Floor room left after members, at one ${S.vh}-hour visit per pass.`,"var(--rent)","dp_n",5)+
     tile("Classes a week",Math.round(m.clsW),c.slots,`${S.cl_len}-hour classes that fit inside open-studio hours, in the print or textile room.`,"var(--mag)")+
     `<div class="cap"><span class="k">Days free for events</span><span class="v">${ev}<small> a week</small></span><div class="ctrack"><span style="width:${ev/7*100}%;background:var(--c-rent)"></span></div><span class="pill ${ev>0?"good":"warn"}">${ev>0?esc(c.evDays.join(", ")):"None free"}</span><span class="why">Days without open studio. Events on open-studio days take the floor from members, so book them on these days or after close.</span></div>`;
 }
+function buildKeyInputs(){if(!$("ins-keys"))return;const md=S.key_mode||"one";
+  const keys={one:["no_price","no_n","key_store"],tiers:["k1_price","k1_n","k2_price","k2_n","k3_price","k3_n","bay_units"],addons:["key_add","lock_add","bay_add","k1_n","k2_n","k3_n","os_lock_n","bay_units"],two:["c1_price","k2_n","c2_price","k3_n","bay_units"]}[md];
+  $("ins-keys").innerHTML=keys.map(inp).join("");
+  $("keymodes").innerHTML=Object.keys(KEYMODES).map(k=>`<button type="button" data-keymode="${k}" aria-pressed="${k===md}">${KEYMODES[k]}</button>`).join("");}
+function renderKeys(){if(!$("key-rows"))return;const km=keyMix(S),md=km.mode;
+  document.querySelectorAll("#keymodes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.keymode===md));
+  const comm=1-(S.comm_share/100)*(S.comm_disc/100);
+  $("key-rows").innerHTML=`<table><thead><tr><th>Tier</th><th class="r">Price</th><th class="r">People</th><th class="r">Per month</th></tr></thead><tbody>${km.rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="r">$${Math.round(r.price)}</td><td class="r">${Math.round(r.n)}</td><td class="r">${money(r.n*r.price)}</td></tr>`).join("")}
+    <tr class="tot"><td>Total</td><td></td><td class="r">${Math.round(km.NO)} keys</td><td class="r">${money(km.keyRev+km.addon)}</td></tr></tbody></table>`;
+  const over=km.units>S.key_store;
+  const notes={one:"Today's model: one tier with a storage shelf, so storage caps how many keys you can sell.",
+    tiers:"Key-only members don't take storage, so keys aren't capped by storage any more, only by floor time and after-hours rules.",
+    addons:"Same prices as A for keyholders, and Open Studio members can rent a locker without a key. Shown on the site as three simple key choices.",
+    two:"Simplest to sell and run, but there's no key-only option."};
+  $("key-note").innerHTML=`${notes[md]} Storage: <b>${n1(km.units)} of ${S.key_store}</b> spaces used${over?` <b style="color:var(--crit)">· over by ${n1(km.units-S.key_store)}</b>`:""}. ${S.comm_share>0?`The community rate (${S.comm_share}% of spots at ${S.comm_disc}% off) brings key income to about ${money(km.keyRev*comm+km.addon)}.`:""}`;
+  const rows=Object.keys(KEYMODES).map(k=>{const x=keyMix(S,k),mm=model(withKeys(S,k),SCHED);
+    return `<tr class="${k===md?"on":""}"><td>${KEYMODES[k]}</td><td class="r">${Math.round(x.NO)}</td><td class="r">${n1(x.units)} of ${S.key_store}${x.units>S.key_store?" ⚠":""}</td><td class="r">${money(x.keyRev+x.addon)}</td><td class="r">${money(mm.net)}</td><td>${k===md?"Showing":`<button type="button" data-keymode="${k}">Use this</button>`}</td></tr>`;}).join("");
+  $("key-compare").innerHTML=`<thead><tr><th>Option</th><th class="r">Keyholders</th><th class="r">Storage used</th><th class="r">Key and storage income</th><th class="r">Whole model, net a month</th><th></th></tr></thead><tbody>${rows}</tbody>`;}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-keymode]");if(!b)return;const to=b.dataset.keymode,from=S.key_mode||"one";if(to===from)return;
+  if(from==="one"){S.one_n=S.no_n;S.one_price=S.no_price;}
+  S.key_mode=to;if(to==="one"&&S.one_n!=null){S.no_n=S.one_n;S.no_price=S.one_price;}
+  buildKeyInputs();render();});
 function renderSimple(m){
   $("stu-note").textContent=`${S.st_sh_n} shared and ${S.st_pr_n} private renters plus ${S.mu_n} music projects bring in ${money(m.studios)} a month, ${pct(m.studios/Math.max(1,m.fixed))} of the building costs.`;
   const b=1+S.burden/100,plan=PLAN==="custom"?"custom":PLANS[PLAN].name;
@@ -661,8 +730,8 @@ function renderSimple(m){
   $("comm-note").textContent=`The discount costs ${money(m.commCost)} a month. Starter gifts bring in ${money(m.dues.r)}.`;
   $("fixed-note").textContent=`Rentals and events ${money(m.rentals+m.events)}, building costs ${money(m.fixed)} including the back-tax and HOA repayment, insurance, software and repairs ${money(S.ins+S.soft+S.reserve)}. The full model has inputs for these.`;
 }
-function render(){const m=model(S,SCHED),sv=solve(S,SCHED);
-  renderSimple(m);renderCaps(m);renderFigs(m,sv);renderBoard(m);renderPlans();renderCards();renderPay(m);renderClasses(m);renderMonth(m,sv);renderRamp();syncInputs();}
+function render(){applyKeys();const m=model(S,SCHED),sv=solve(S,SCHED);
+  renderKeys();renderSimple(m);renderCaps(m);renderFigs(m,sv);renderBoard(m);renderPlans();renderCards();renderPay(m);renderClasses(m);renderMonth(m,sv);renderRamp();syncInputs();}
 
 document.addEventListener("focusout",e=>{if(e.target.closest&&e.target.closest("#cards"))setTimeout(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest("#cards")))renderCards();},0);});
 $("plans").addEventListener("click",e=>{const b=e.target.closest("button[data-plan]");if(!b)return;applyPlan(b.dataset.plan);buildDays();render();});
